@@ -667,6 +667,25 @@
      (require 'my-rider)
    #+end_src
 
+** my-org-rich-link
+
+   커서 위치의 org 웹 링크를 브라우저처럼 리치 링크로 클립보드에 복사. Google Docs 등에 붙여 넣으면 description이 링크 텍스트가 된다.
+
+   - 클립보드에 두 형식을 같이 넣음. =HTML Format= (=<a href>=) 과 plain text (="제목" URL=, Chromium과 같은 형식)
+   - description이 없으면 URL을 링크 텍스트로 사용
+   - Windows 전용. PowerShell로 클립보드를 설정하므로 호출마다 짧은 지연이 있음
+
+   #+begin_src elisp :lexical t
+     (require 'my-org-rich-link)
+     (after! org
+       (map! :map org-mode-map
+             :localleader
+             (:prefix "l"
+                      "Y" #'my/org-copy-rich-link-at-point)))
+   #+end_src
+
+   org mode에서 =SPC m l Y= 키에 바인딩. =SPC m l y= (URL만 복사)의 리치 링크 버전.
+
 * packages
 
 ** doom theme
