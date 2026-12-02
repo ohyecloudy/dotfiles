@@ -3,16 +3,21 @@
 ;; Usage: emacs -Q --batch -l org-format.el <file.org>...
 
 (require 'org)
+(require 'seq)
 
 ;; The user's emacs runs this formatter on save; loading the same file keeps one source of the heading rules.
-;; Resolved through the ~/.claude/skills symlink to the dotfiles checkout.
-(defconst org-format-heading-formatter
-  (expand-file-name "../../../doom.d/lisp/my-org-formatter.el"
-                    (file-name-directory (file-truename load-file-name))))
+;; First candidate follows the ~/.claude/skills symlink into the dotfiles checkout.
+;; Emacs does not resolve Windows junctions, so ~/.doom.d (the Doom config the user's emacs loads) is the fallback.
+(defconst org-format-heading-formatter-candidates
+  (list (expand-file-name "../../../doom.d/lisp/my-org-formatter.el"
+                          (file-name-directory (file-truename load-file-name)))
+        (expand-file-name "~/.doom.d/lisp/my-org-formatter.el")))
 
-(unless (file-readable-p org-format-heading-formatter)
-  (error "org-format: heading formatter not found at %s (is ~/.claude/skills a symlink into dotfiles?)"
-         org-format-heading-formatter))
+(defconst org-format-heading-formatter
+  (seq-find #'file-readable-p org-format-heading-formatter-candidates))
+
+(unless org-format-heading-formatter
+  (error "org-format: heading formatter not found in %S" org-format-heading-formatter-candidates))
 (load org-format-heading-formatter nil t)
 
 (defconst org-format-block-content-offset 2
