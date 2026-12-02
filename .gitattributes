@@ -2,6 +2,8 @@
 * text=auto
 
 commit_template_issue_branch text eol=lf
+# Run by bash on Windows too; CRLF would break it.
+claude/skills/agy-review/*.sh text eol=lf
 *.md text
 vimrc text
 xvimrc text

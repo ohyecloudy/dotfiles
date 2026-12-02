@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {"type": "string"},
+          "line": {"type": "integer"},
+          "severity": {"type": "string", "enum": ["high", "medium", "low"]},
+          "title": {"type": "string"},
+          "reason": {"type": "string"}
+        },
+        "required": ["file", "line", "severity", "title", "reason"]
+      }
+    }
+  },
+  "required": ["findings"]
+}
