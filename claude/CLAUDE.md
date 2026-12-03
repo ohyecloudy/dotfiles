@@ -91,6 +91,12 @@
 
 ## Gotchas
 
+### macOS
+
+- Bash 도구는 Homebrew bash 5 (`CLAUDE_CODE_SHELL`), 유틸은 BSD - GNU 옵션 가정 금지
+  - 없는 옵션: `cat -A`(-> `cat -vet`), `head -n 0`, `date -d`, `grep -P`(-> `rg`), `stat -c`(-> `stat -f`)
+  - `sed -i`는 `sed -i ''`로
+
 ### Windows (Git Bash)
 
 - 네이티브 프로그램(python, emacs, mmdc, PowerShell, `git -C`)에 넘기는 경로는 `$(cygpath -m ...)` 또는 `C:/...`. `~`, `/c/...`, `/tmp`를 그대로 넘기지 말 것
