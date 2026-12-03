@@ -94,3 +94,9 @@ description: 프로젝트의 도메인 모델을 구축하고 다듬는다. 사�
 - 셋 중 하나라도 빠지면 ADR 건너뜀
 - 형식은 [ADR-FORMAT.md](./ADR-FORMAT.md) 참고
 - 새 ADR을 쓴 뒤에도 같은 방식으로 정렬한다
+
+### 커밋
+
+- 이번 세션에서 모델 변경이 끝나면(더 확정할 용어, 결정이 없을 때) 바꾼 `CONTEXT.org`/`CONTEXT-MAP.org`와 ADR을 [project-docs-storage.md](../shared/project-docs-storage.md)의 "커밋" 규칙대로 커밋
+  - in-repo면 그 파일들만 별도 `docs:` 커밋 하나, 외부 모드면 커밋하지 않음
+  - 용어나 ADR이 확정될 때마다 커밋하지 않는다 - 같은 세션 안에서 다시 고치는 일이 많음

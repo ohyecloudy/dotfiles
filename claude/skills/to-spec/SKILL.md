@@ -34,9 +34,11 @@ spec status 어휘의 정본. 파일 맨 위 property drawer의 `:STATUS:` 속�
 
 2. **작성.** 아래 템플릿으로 spec을 쓴다. 도메인 용어는 `한글(영문)` 병기.
 
-3. **저장.** `docs/specs/<slug>/spec.org`에 저장한다(`<slug>` = 제목 kebab; feature 폴더 하나에 spec + 티켓 co-locate). 외부 모드면 `~/project-docs/<정규화 경로>/docs/specs/<slug>/spec.org`. 커밋·스테이징은 하지 않는다 - 저장 경로만 출력한다.
+3. **저장.** `docs/specs/<slug>/spec.org`에 저장한다(`<slug>` = 제목 kebab; feature 폴더 하나에 spec + 티켓 co-locate). 외부 모드면 `~/project-docs/<정규화 경로>/docs/specs/<slug>/spec.org`. 저장 경로를 출력한다.
 
 4. **포매팅.** 저장한 뒤 [org-formatting.md](../shared/org-formatting.md)의 정렬을 실행한다.
+
+5. **커밋.** [project-docs-storage.md](../shared/project-docs-storage.md)의 "커밋" 규칙을 따른다 - in-repo면 spec 파일만 별도 `docs:` 커밋, 외부 모드면 커밋하지 않음.
 
 <spec-template>
 :PROPERTIES:

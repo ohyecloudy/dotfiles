@@ -82,7 +82,7 @@ disable-model-invocation: true
 
 **프론티어(frontier)**를 표시한다: 블로커 없는 티켓 = 다운스트림 에이전트가 먼저 집을 티켓. 순수 선형 체인이면 위에서 아래로. 블로커는 status가 `done` 또는 `ready-for-human`이면 해제된 것으로 본다. (to-tickets는 여기서 멈춘다 - 구현은 픽업 에이전트 몫)
 
-소스가 spec이면 발행 후 그 spec의 `:STATUS:`를 `ticketed`로 바꾼다(spec 어휘 정본은 [to-spec](../to-spec/SKILL.md)의 "spec status"). 발행 후 to-tickets는 멈춘다 - 구현은 시작하지 않는다. 파일은 커밋·스테이징하지 않고 생성만 하며(커밋은 사용자 몫), 발행한 티켓 목록을 7단계 형식으로 보고한다.
+소스가 spec이면 발행 후 그 spec의 `:STATUS:`를 `ticketed`로 바꾼다(spec 어휘 정본은 [to-spec](../to-spec/SKILL.md)의 "spec status"). 발행 후 to-tickets는 멈춘다 - 구현은 시작하지 않는다. 파일은 6단계 포매팅 뒤 커밋하고, 발행한 티켓 목록을 8단계 형식으로 보고한다.
 
 <local-ticket-template>
 :PROPERTIES:
@@ -110,7 +110,11 @@ disable-model-invocation: true
 
 발행한 티켓 파일 전부를 [org-formatting.md](../shared/org-formatting.md)의 정렬로 한 번에 정렬한다.
 
-### 7. 티켓 목록 출력
+### 7. 커밋
+
+[project-docs-storage.md](../shared/project-docs-storage.md)의 "커밋" 규칙을 따른다 - in-repo면 발행한 티켓 파일과 `ticketed`로 바꾼 spec을 별도 `docs:` 커밋 하나로, 외부 모드면 커밋하지 않음.
+
+### 8. 티켓 목록 출력
 
 응답의 마지막 출력으로, 발행한 티켓 전부를 번호순으로 org 형식 코드 블록(```org)에 담아 출력한다. 각 티켓은 제목 bullet 아래에 파일 경로 하위 bullet 하나를 둔다. 경로는 항상 절대경로로 쓴다(emacs evil `gF` 점프용).
 
