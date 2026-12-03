@@ -110,11 +110,32 @@ Relative indentation, diff prefixes and whitespace-only lines are kept as is."
         (set-marker begin-line nil)
         (set-marker end-line nil)))))
 
+(defconst org-format-markup-before-hangul-re
+  ;; [[* also counts as a prematch: a heading link target has to change along with its heading.
+  (concat "\\(?:^\\|[-[:space:](\"'{]\\|\\[\\[\\*\\)"
+          "\\([=~]\\)\\(?:[^[:space:]]\\|[^[:space:]][^\n]*?[^[:space:]]\\)\\(\\1\\)"
+          "[가-힣]")
+  "Verbatim or code markup closed right before Hangul.
+Org accepts only space and a few punctuation chars after a closing marker, so a Korean particle there breaks the markup.")
+
+(defun org-format--separate-markup-from-hangul ()
+  "Put a space between a closing = or ~ marker and the Hangul right after it, outside src/example blocks."
+  (goto-char (point-min))
+  (while (re-search-forward org-format-markup-before-hangul-re nil t)
+    (let ((closing-end (match-end 2)))
+      (unless (save-match-data
+                (memq (org-element-type (org-element-at-point)) '(src-block example-block)))
+        (goto-char closing-end)
+        (insert " "))
+      (goto-char closing-end))))
+
 (defun org-format-file (file)
   (find-file file)
   (org-mode)
   (setq indent-tabs-mode nil)
   (org-indent-region (point-min) (point-max))
+  ;; Before table alignment: the inserted space widens cells.
+  (org-format--separate-markup-from-hangul)
   ;; Hand-padded tables drift; Hangul counts as 2 columns here just as in the user's emacs.
   (org-table-map-tables #'org-table-align t)
   (my/org-formatter-enforce)

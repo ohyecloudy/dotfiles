@@ -31,6 +31,8 @@ emacs -Q --batch -l ~/.claude/skills/shared/org-format.el <생성·수정한 .or
 
 - `org-adapt-indentation t`: 헤딩 아래 본문을 별 개수 + 1칸으로 들여쓴다.
 - `org-src-tab-acts-natively nil`: src 블록 내용을 언어 모드로 재들여쓰기하지 않는다. 켜져 있으면 diff 문맥 줄의 접두 공백이 사라지고 원본 코드 들여쓰기가 바뀐다.
+- 블록 밖에서 `=...=`, `~...~` 바로 뒤에 한글이 붙으면 공백 하나를 넣는다. org 파서는 닫는 마커 뒤에 한글이 오면 마크업으로 인식하지 않는다. heading 링크(`[[*...]`) 대상도 같이 고쳐 heading과 맞춘다. 표 정렬 전에 실행한다.
+  - 테스트: `emacs -Q --batch -l org-format-test.el -f ert-run-tests-batch-and-exit` (이 디렉터리에서)
 - 모든 org 표를 `org-table-align`으로 정렬한다. 한글은 2칸 폭으로 센다.
 - heading 앞뒤 빈 줄을 정확히 하나로 맞춘다(planning 줄, drawer 뒤 기준). 사용자 emacs가 저장할 때 돌리는 dotfiles `doom.d/lisp/my-org-formatter.el`을 그대로 불러 쓴다.
   - `~/.claude/skills`가 dotfiles `claude/skills`를 가리키는 symlink라고 보고 상대 경로로 먼저 찾는다. 못 찾으면 `~/.doom.d/lisp/`에서 찾는다 - Windows junction은 emacs가 symlink로 풀지 못한다. 둘 다 없으면 오류로 멈춘다.
