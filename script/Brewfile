@@ -7,6 +7,8 @@ brew "wxwidgets"
 brew "libxslt"
 brew "fop"
 brew "asdf"
+# Claude Code Bash tool shell (CLAUDE_CODE_SHELL)
+brew "bash"
 # for doom emacs
 brew "fd"
 # for consult-locate. bin/locate-updatedb
