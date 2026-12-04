@@ -165,6 +165,23 @@ class GitRepoTest(unittest.TestCase):
         self.assertEqual(result["period"]["commits"], 2)
         self.assertGreater(result["period"]["days"], 30)
 
+    def test_rev_measures_that_branch_not_the_checkout(self):
+        now = datetime.datetime(2026, 11, 1, 12, 0, 0)
+        self.write("src/a.c", 5)
+        self.commit("2026-10-30T12:00:00")
+        self.git("branch", "-M", "work")
+        self.git("checkout", "-q", "-b", "mirror")
+        self.write("src/a.c", 9)
+        self.write("src/b.c", 3)
+        self.commit("2026-10-31T12:00:00")
+        self.git("checkout", "-q", "work")
+        checkout = smell_map.build(self.root, 30, None, [], now=now)
+        mirror = smell_map.build(self.root, 30, None, [], now=now, rev="mirror")
+        self.assertEqual(checkout["period"]["commits"], 1)
+        self.assertEqual(mirror["period"]["commits"], 2)
+        sizes = {h["path"]: h["lines"] for h in mirror["hotspots"]}
+        self.assertEqual(sizes, {"src/a.c": 9, "src/b.c": 3})
+
     def test_no_commits_is_an_error(self):
         with self.assertRaises(smell_map.SmellMapError):
             smell_map.build(self.root, 30, None, [])

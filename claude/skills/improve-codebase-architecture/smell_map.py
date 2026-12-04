@@ -7,7 +7,7 @@ Each section comes with ready-to-embed mermaid source, so the notation pitfalls
 (quoted quadrant labels, bar colors) are fixed here instead of in the agent.
 
 Usage:
-    python smell_map.py [--repo DIR] [--since-days N] [--path P] [--exclude GLOB ...]
+    python smell_map.py [--repo DIR] [--since-days N] [--path P] [--exclude GLOB ...] [--include-data] [--rev REV]
 
 Output: JSON object to stdout (UTF-8). Progress info goes to stderr.
 Sizes come from the working tree (so git-crypt files are measured decrypted);
@@ -172,6 +172,22 @@ def working_tree_lines(root, paths, limit=MEASURE_LIMIT):
             continue
         if lines is not None:
             sizes[path] = lines
+    return sizes
+
+
+def rev_lines(root, rev, paths, limit=MEASURE_LIMIT):
+    """working_tree_lines for a revision other than the checkout: sizes of the first `limit` text blobs at `rev`.
+
+    Reads in `limit`-sized batches so a long churn list does not pull every blob.
+    """
+    sizes = {}
+    for start in range(0, len(paths), limit):
+        batch = blob_lines(root, rev, paths[start:start + limit])
+        for path in paths[start:start + limit]:
+            if path in batch:
+                sizes[path] = batch[path]
+                if len(sizes) >= limit:
+                    return sizes
     return sizes
 
 
@@ -340,30 +356,32 @@ def diagram(kind, title, caption, data, render, empty_reason):
     return entry
 
 
-def read_history(root, since, pathspec, extra_patterns, include_data):
-    args = ["log", "--name-only", "--no-renames", "--format=" + COMMIT_MARK + "%H",
+def read_history(root, since, pathspec, extra_patterns, include_data, rev="HEAD"):
+    args = ["log", rev, "--name-only", "--no-renames", "--format=" + COMMIT_MARK + "%H",
             "--since=" + since.strftime("%Y-%m-%d %H:%M:%S")]
     if pathspec:
         args += ["--", pathspec]
     return parse_log(decode(git(root, args)), extra_patterns, include_data)
 
 
-def total_commits(root, pathspec):
-    args = ["rev-list", "--count", "HEAD"]
+def total_commits(root, pathspec, rev="HEAD"):
+    args = ["rev-list", "--count", rev]
     if pathspec:
         args += ["--", pathspec]
     return int(git(root, args).strip() or 0)
 
 
-def build(root, since_days, pathspec, extra_patterns, include_data=False, now=None):
+def build(root, since_days, pathspec, extra_patterns, include_data=False, now=None, rev=None):
+    """rev=None measures the checkout (working tree sizes, git-crypt decrypted); a rev measures its blobs."""
     now = now or datetime.datetime.now()
-    available = total_commits(root, pathspec)
+    log_rev = rev or "HEAD"
+    available = total_commits(root, pathspec, log_rev)
     if available == 0:
         raise SmellMapError("no commits in %s%s" % (root, " for " + pathspec if pathspec else ""))
     days = since_days
     while True:
         since = now - datetime.timedelta(days=days)
-        commits = read_history(root, since, pathspec, extra_patterns, include_data)
+        commits = read_history(root, since, pathspec, extra_patterns, include_data, log_rev)
         if len(commits) >= MIN_COMMITS or days >= MAX_SINCE_DAYS or len(commits) >= available:
             break
         print("only %d commits in %d days, widening" % (len(commits), days), file=sys.stderr)
@@ -372,9 +390,9 @@ def build(root, since_days, pathspec, extra_patterns, include_data=False, now=No
 
     churn = compute_churn(commits)
     by_churn = sorted(churn, key=lambda p: (-churn[p], p))
-    head_sizes = working_tree_lines(root, by_churn)
+    head_sizes = rev_lines(root, rev, by_churn) if rev else working_tree_lines(root, by_churn)
     touched = sorted(head_sizes)
-    base_rev = git(root, ["rev-list", "-1", "--before=" + since.strftime("%Y-%m-%d %H:%M:%S"), "HEAD"]).strip()
+    base_rev = git(root, ["rev-list", "-1", "--before=" + since.strftime("%Y-%m-%d %H:%M:%S"), log_rev]).strip()
     base_rev = decode(base_rev)
     base_sizes = blob_lines(root, base_rev, touched)
     base_present = set(blob_paths(root, base_rev, touched))
@@ -436,12 +454,14 @@ def main(argv=None):
     parser.add_argument("--path")
     parser.add_argument("--exclude", action="append", default=[])
     parser.add_argument("--include-data", action="store_true", help="keep data files (csv, xml, localization)")
+    parser.add_argument("--rev", help="measure this revision instead of the checkout (e.g. p4/master)")
     args = parser.parse_args(argv)
     if args.since_days <= 0:
         parser.error("--since-days must be positive")
     try:
         root = resolve_root(args.repo)
-        result = build(root, args.since_days, relative_pathspec(root, args.path), args.exclude, args.include_data)
+        result = build(root, args.since_days, relative_pathspec(root, args.path), args.exclude, args.include_data,
+                       rev=args.rev)
     except SmellMapError as e:
         print("smell_map: %s" % e, file=sys.stderr)
         return 1
