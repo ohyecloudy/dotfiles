@@ -1,6 +1,6 @@
 # 다이어그램 (정본)
 
-다이어그램을 그리는 스킬(`explain-change` -> `walkthrough`·`poc`, `code-tour`, `improve-codebase-architecture`)이 공유하는 차트 선택과 표기 규칙. 종류를 고정해 그리면 그림마다 답할 질문이 없어지고, flowchart 한 장에 로드 시점과 런타임 흐름이 섞인다. 그래서 **리뷰어 질문 -> 차트**로 고르고, 다른 장이 이미 답한 질문은 그리지 않는다. before/after 대비 heading 배치는 [reading-doc.md](reading-doc.md), 스킬 고유 패턴은 각 스킬에 남긴다.
+다이어그램을 그리는 스킬(`explain-change` -> `walkthrough`·`poc`, `code-tour`, `improve-codebase-architecture`)이 공유하는 차트 선택과 표기 규칙. 종류를 고정해 그리면 그림마다 답할 질문이 없어지고, flowchart 한 장에 로드 시점과 런타임 흐름이 섞인다. 그래서 **리뷰어 질문 -> 차트**로 고르고, 다른 장이 이미 답한 질문은 그리지 않는다. org heading 배치는 [reading-doc.md](reading-doc.md), 스킬 고유 패턴은 각 스킬에 남긴다.
 
 ## 카탈로그
 
@@ -110,7 +110,19 @@ pie showData
 - **변경 노드는 하이라이트.** `classDef changed fill:#ffe9a8,stroke:#c08a00` + `class <Id> changed`. `class` 지정은 노드 하나당 한 줄 - `class A,B changed`는 무효 구문.
   - tree는 `파일명 :::highlight` (`:::` 앞 공백 필수).
   - sequence는 하이라이트가 없다. 변경 participant를 `box`로 묶는다.
-    + 예외: 변경 전/후 대비 장(`explain-change`의 `before`)은 차이 메시지 구간을, `code-tour` 스펙 질문 답 장은 규칙을 지키는 분기 메시지 구간을 `rect rgb(255, 233, 168)`로 감싼다.
+    + 예외: 전/후 통합 장은 아래 "전/후 통합 표기"를 따른다. `code-tour` 스펙 질문 답 장은 규칙을 지키는 분기 메시지 구간을 `rect rgb(200, 220, 250)`(파랑)으로 감싼다 - 노랑은 "변경" 전용.
+- **전/후 통합 표기**(`explain-change`의 `compare`, `code-tour` 전/후 대비 답 그림): 전/후를 한 장에 합쳐 같은 자리에서 비교하게 한다. 삭제된 요소도 그림에 남긴다.
+
+  | 차이 | 색 | sequence | state/er |
+  | --- | --- | --- | --- |
+  | 추가 | 초록 `rgb(200, 240, 200)` | 메시지 구간 `rect`, participant는 같은 색 `box` | `classDef added fill:#c8f0c8,stroke:#2e8b2e` |
+  | 삭제 | 빨강 `rgb(250, 200, 200)` | 메시지 구간 `rect` + `-x` 화살표 + 라벨 앞 `(삭제)`, participant는 같은 색 `box` | `classDef removed fill:#fac8c8,stroke:#c03030,stroke-dasharray:4 3` |
+  | 변경 | 노랑 `rgb(255, 233, 168)` | 메시지 구간 `rect` + `Note`에 `전: <이전 라벨>` | `classDef changed fill:#ffe9a8,stroke:#c08a00` |
+
+  - 삭제는 색과 모양(`-x`, `(삭제)`, 점선 테두리) 둘로 표시한다 - 흑백 출력, 색약에서도 구분되게.
+  - 변경 vs 삭제+추가는 [explain-change](../explain-change/SKILL.md) §4 기준(의미 판단 없이 기계적으로).
+  - 캡션 끝에 실제로 쓴 색만 범례로 붙인다. 예) `초록=추가, 빨강=삭제`.
+  - 변경 전에 없던 대상은 색 없이 한 장 + 캡션 앞에 `신규 흐름 - `. 전부 초록이면 구분 효과가 없다.
 - **노드 상한 ~15.** 넘으면 가장 먼 홉, 변경과 무관한 잎부터 가지치기하고 캡션에 "외 N개 생략".
 - **유효 엣지가 0이면 그리지 않는다.** 빈 다이어그램 금지(`tree`·`cross-section`은 노드만으로 성립).
 - 방향은 `TD`/`TB` 고정 - `LR`은 고정 폭 렌더에서 글자가 작아진다.
@@ -173,6 +185,30 @@ sequenceDiagram
 
 - 시점 하나에 1장. 소유 경계(호스트/플러그인/외부)는 `box`로 묶는다.
 - 분기는 `alt`/`else`, 반복은 `loop`.
+
+### sequence 전/후 통합
+
+```mermaid
+sequenceDiagram
+  participant View as SettingsView<br/>내보내기 버튼
+  participant File as DebugLogFile<br/>아이폰 로그
+  box rgb(200, 240, 200) 추가
+    participant Merge as DebugLogMerge<br/>시각순 병합
+  end
+  View ->> File: makeExportFile()
+  rect rgb(250, 200, 200)
+  File -x File: (삭제) 이전 + 현재 파일 이어 붙이기
+  end
+  rect rgb(200, 240, 200)
+  File ->> Merge: merged(ownLog, received)
+  end
+  rect rgb(255, 233, 168)
+  File ->> View: exportURL
+  Note over File,View: 전: exportFile
+  end
+```
+
+- 캡션 예) `내보내기 때 이어 붙이기가 시각순 병합으로 바뀜 - 초록=추가, 빨강=삭제, 노랑=변경`.
 
 ### cross-section
 

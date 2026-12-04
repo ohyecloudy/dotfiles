@@ -27,11 +27,8 @@
 
 - **순서**: `tree` -> `overview` -> `sequence`(시점 순) -> `state`/`er`/`logic`/`class`. 넓은 것(어디에) -> 시점 간 연결 -> 시점 안 순서 -> 세부.
 - **각 장** = heading `<종류 한글명> - <title>`(종류 한글명 = 위치 / 개요 / 시퀀스 / 상태 / 데이터 / 분기 / 계약) + caption 한 줄 + 블록. heading 하나에 블록 하나.
-- **전/후 대비**(`sequence`, `state`, `er`): 그 항목에 `before`가 있으면 하위 heading `전` / `후` 둘로 나눠 싣는다.
-  - `before`가 소스: `전`에 `before`, `후`에 `mermaid`. `:file`에 `-before` / `-after`를 붙인다.
-  - `before: ""`(전에 없던 대상): `전` 본문에 "없음 - 신규 흐름" 한 줄, 블록 없음.
-  - `before` 없음(전/후 동일): 하위 heading 없이 한 장.
-  - 차이 표시(sequence `rect`, state/er `changed`)는 코어가 넣은 그대로 싣는다.
+- **전/후 통합**(`sequence`, `state`, `er`의 `compare`): 전/후를 나누지 않는다 - `mermaid` 한 장이 이미 추가/삭제/변경을 색으로 합친 통합본이다. 하위 heading도 `:file` 접미사도 없이 다른 장과 같은 모양으로 싣는다.
+  - 색 범례(`compare: merged`)와 `신규 흐름 - `(`compare: new`)은 코어 caption에 들어 있다. 그대로 싣는다.
 - mermaid 소스는 편집, 재작성 금지.
 - `:file`은 스킬 출력 디렉터리 아래 `<slug>-<위치>.png` - 장마다 고유하게. 같은 kind `sequence`가 여러 장이면 시점 slug를 붙인다. 크기 옵션은 블록에 쓰지 않는다(ob-mermaid 기본값).
 - 렌더는 온디맨드 - 사용자가 `C-c C-c`/export로 PNG를 만든다(pre-render하지 않는다).
@@ -39,19 +36,11 @@
 ```org
 ** 시퀀스 - <title>
 
-   - <caption 한 줄>
+   - <caption 한 줄 - compare면 끝에 색 범례>
 
-*** 전
-
-    #+begin_src mermaid :file ~/<출력 디렉터리>/<slug>-<위치>-before.png
-      <before 소스>
-    #+end_src
-
-*** 후
-
-    #+begin_src mermaid :file ~/<출력 디렉터리>/<slug>-<위치>-after.png
-      <mermaid 소스>
-    #+end_src
+   #+begin_src mermaid :file ~/<출력 디렉터리>/<slug>-<위치>.png
+     <mermaid 소스>
+   #+end_src
 ```
 
 ## 확인 질문 공통 틀

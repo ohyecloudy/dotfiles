@@ -48,7 +48,7 @@ Skill 도구로 `explain-change`를 **인라인 호출**한다(세션 컨텍스�
 
 - 넘기는 것: §1에서 정한 범위 그대로 - 커밋 범위면 hash/범위, uncommitted면 diff 텍스트, 저장소 위치도 함께.
 - 요청할 다이어그램: `auto` - 트리거에 해당하는 것만([diagrams.md](../shared/diagrams.md)).
-- 변경 전 그림: `before: [sequence, state, er]` - 아키텍처 델타 유무는 코어 결과를 받아야 알 수 있으므로 항상 요청하고, 델타가 "없음"이면 문서에서 뺀다.
+- 전/후 통합 그림: `compare: [sequence, state, er]` - 항상 요청한다. 한 장이라 아키텍처 델타가 "없음"이어도 그대로 싣는다.
 - §2에서 정한 낯선 영역(없으면 생략).
 
 분담:
@@ -106,27 +106,11 @@ Skill 도구로 `explain-change`를 **인라인 호출**한다(세션 컨텍스�
 
 ** <종류 한글명> - <title>                   ← 위치 / 개요 / 시퀀스 / 상태 / 데이터 / 분기 / 계약
 
-   - <caption 한 줄>
+   - <caption 한 줄>                         ← compare 장이면 끝에 색 범례(코어 caption 그대로)
 
    #+begin_src mermaid :file ~/walkthrough/<slug>-<kind>[-<시점 slug>].png
-     <mermaid 소스>
+     <mermaid 소스>                          ← compare 장이면 전/후 통합본
    #+end_src
-
-** <종류 한글명> - <title>                   ← 전/후 대비: 델타 있음 + diagrams[].before 있음. 작성 규칙 참조
-
-   - <caption 한 줄>
-
-*** 전                                      ← before가 ""이면 블록 대신 "없음 - 신규 흐름" 한 줄
-
-    #+begin_src mermaid :file ~/walkthrough/<slug>-<kind>[-<시점 slug>]-before.png
-      <before 소스>
-    #+end_src
-
-*** 후
-
-    #+begin_src mermaid :file ~/walkthrough/<slug>-<kind>[-<시점 slug>]-after.png
-      <mermaid 소스>
-    #+end_src
 
 * 사전 지식(prerequisite)                  ← 해당 없으면 섹션 통째 생략
 
@@ -397,4 +381,4 @@ Skill 도구로 `explain-change`를 **인라인 호출**한다(세션 컨텍스�
 - **코드 위치, 본문, 식별자 표기**는 [reading-doc.md](../shared/reading-doc.md)의 "org 표기".
 - **다이어그램**은 [reading-doc.md](../shared/reading-doc.md)의 "그림 섹션". 이 스킬에서의 적용:
   - `:file`은 `~/walkthrough/<slug>-<kind>.png`(`<kind>` = 그 항목의 kind), `sequence`는 `-<시점 slug>`를 붙인다.
-  - 전/후 대비는 아키텍처 델타가 "없음"이 아닐 때만 - 델타 줄의 `<전> -> <후>`를 그림으로 보여주기 위해. 델타 "없음"이면 `before`가 있어도 한 장.
+  - 전/후는 `compare` 통합본 한 장으로만 싣는다 - 두 장으로 나누면 눈으로 오가며 비교해야 한다.
