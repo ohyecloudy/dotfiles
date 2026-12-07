@@ -948,7 +948,12 @@
                 ("pw" "periodic/weekly" plain
                  ,(format "#+title: ${title}\n#+last_modified: \n%%[%s/template/weekly.org]" org-roam-directory)
                  :target (file "weekly/%<%Y%m%d>-${slug}.org")
-                 :unnarrowed t))))
+                 :unnarrowed t)
+                ("py" "periodic/yearly" plain
+                 ,(format "#+title: ${title}\n#+last_modified: \n%%[%s/template/yearly.org]" org-roam-directory)
+                 :target (file "yearly/%<%Y%m%d>-${slug}.org")
+                 :unnarrowed t)
+                )))
     #+end_src
 
     #+begin_src elisp :lexical t
