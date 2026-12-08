@@ -686,6 +686,17 @@
 
    org mode에서 =SPC m l Y= 키에 바인딩. =SPC m l y= (URL만 복사)의 리치 링크 버전.
 
+** my-org-table-sum
+
+   org 표에서 쉼표 있는 금액(=2,054,000=)의 합계를 쉼표 있는 형식으로 계산. Calc는 쉼표를 벡터 구분자로 읽어서 =vsum= 으로는 잘못된 값이 나옴.
+
+   - TBLFM Lisp 수식에서 호출. 예) =#+TBLFM: @>$2='(my/org-table-sum (list @I..@II))=
+   - 정수만 지원. 숫자가 아닌 칸이 있으면 0으로 세지 않고 =#ERROR= 표시
+
+   #+begin_src elisp :lexical t
+     (require 'my-org-table-sum)
+   #+end_src
+
 * packages
 
 ** doom theme
