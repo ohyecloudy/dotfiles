@@ -317,7 +317,7 @@ def coupling_diagram(pairs):
     by_dir = defaultdict(list)
     for p in paths:
         by_dir[posixpath.dirname(p)].append(p)
-    lines = ["flowchart TD"]
+    lines = ["flowchart LR"]
     for i, (directory, members) in enumerate(sorted(by_dir.items())):
         lines.append("  subgraph d%d[%s]" % (i, quote(short_dir(directory))))
         for p in members:

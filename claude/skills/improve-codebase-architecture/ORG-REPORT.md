@@ -89,12 +89,12 @@ classDef internal fill:#f1f5f9,color:#94a3b8,stroke:#cbd5e1
 - leakage는 엣지 동사로(`leaks pricing`), seam은 `subgraph` 라벨로(`seam: <이름>`). 선 모양·`linkStyle`로 의미를 얹지 않는다.
 - `subgraph` 라벨은 한 줄 - `<br/>`를 넣으면 내부 노드와 겹친다.
 
-### 의존성 (`flowchart TD`, 주력)
+### 의존성 (`flowchart LR`, 주력)
 
 요점이 "X가 Y를 알고 Y가 Z를 아는데, 이 결합을 봐라"일 때. 엣지는 정적 의존 동사만(`depends on`, `knows`, `leaks <무엇>`). 실행 순서가 요점이면 `왕복 횟수`로 그린다.
 
 ```mermaid
-flowchart TD
+flowchart LR
   H["OrderHandler<br/>주문 요청 진입점"] -->|depends on| V["OrderValidator<br/>주문 규칙 검사"]
   V -->|knows| R["OrderRepo<br/>주문 저장"]
   R -->|leaks pricing| P["PricingClient<br/>가격 조회"]
@@ -124,12 +124,12 @@ block-beta
   class m1 changed
 ```
 
-### 콜 그래프 붕괴(Call-graph collapse) (`flowchart TD` + `subgraph`)
+### 콜 그래프 붕괴(Call-graph collapse) (`flowchart LR` + `subgraph`)
 
 Before: 함수 호출 트리를 평범한 flowchart로. After: 같은 트리를 deep module `subgraph` 하나로 감싸고, 이제 내부가 된 호출은 `internal`로 흐리게.
 
 ```mermaid
-flowchart TD
+flowchart LR
   C["Checkout<br/>결제 화면"] -->|submits| I
   subgraph I["OrderIntake - 주문 접수 deep module"]
     V["validate<br/>규칙 검사"] -->|then| S["save<br/>저장"]
