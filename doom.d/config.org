@@ -3083,6 +3083,31 @@
             :desc "Toggle"                        "t" #'agent-shell-toggle))
    #+end_src
 
+*** agent-shell open in project
+
+   파일을 열지 않고 프로젝트를 고르면 바로 그 루트에서 agent-shell 을 엶 (=SPC o l p=). =SPC u= 를 붙이면 새 셸.
+
+   - =projectile-switch-project= 를 그대로 써서 후보 목록, dir-locals 가 =SPC p p= 와 같음
+   - 액션이 임시 버퍼에서 실행되므로 셸/viewport 버퍼에서 호출해도 고른 프로젝트 셸이 열림. 현재 파일이 셸 입력에 첨부되지 않음
+   - prefix 인자는 =projectile-switch-project= 에 넘기면 =projectile-dispatch= 메뉴가 뜨므로 이 명령이 직접 받아 =agent-shell= 에만 전달
+   - 현재 프로젝트는 후보에서 빠짐 (=projectile-current-project-on-switch=). 현재 프로젝트는 =SPC o l l= 사용
+
+   #+begin_src elisp :lexical t
+     (defvar projectile-switch-project-action)
+
+     (defun my/agent-shell-in-project (&optional new-shell)
+       "Pick a known project and open its agent-shell.
+     With prefix arg NEW-SHELL, always start a new shell."
+       (interactive "P")
+       (let ((projectile-switch-project-action
+              (lambda () (agent-shell (when new-shell '(4))))))
+         (projectile-switch-project)))
+
+     (map! :leader
+           (:prefix "o l"
+            :desc "Open agent-shell in project" "p" #'my/agent-shell-in-project))
+   #+end_src
+
 *** agent-shell viewport file link navigation
 
    viewport 에서 파일 링크 사이를 =]l=, =[l= 로 이동. org 의 =org-next-link=, =org-previous-link= 키와 동일.
