@@ -1,405 +1,143 @@
 ---
 name: algorithmic-art
-description: Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use this when users request creating art using code, generative art, algorithmic art, flow fields, or particle systems. Create original algorithmic art rather than copying existing artists' work to avoid copyright violations.
+description: p5.js로 seed 기반 제너레이티브 아트(generative art)를 만들어 ~/algorithmic-art/에 저장. 알고리즘 철학 문서(.md)를 먼저 쓰고, templates/viewer.html을 바탕으로 파라미터 슬라이더와 seed 이동이 있는 HTML 파일 하나를 만든 뒤 headless 브라우저 스크린샷으로 렌더링을 확인. 기존 작가 작품을 베끼지 않고 새로 만듦. 원본은 anthropics/skills의 algorithmic-art.
+argument-hint: "만들고 싶은 그림의 주제나 분위기 (생략하면 묻는다)"
+disable-model-invocation: true
 license: Complete terms in LICENSE.txt
 ---
 
-Algorithmic philosophies are computational aesthetic movements that are then expressed through code. Output .md files (philosophy), .html files (interactive viewer), and .js files (generative algorithms).
+# algorithmic-art
 
-This happens in two steps:
-1. Algorithmic Philosophy Creation (.md file)
-2. Express by creating p5.js generative art (.html + .js files)
+코드로 그림을 그리는 제너레이티브 아트를 만든다. 결과는 브라우저에서 바로 열리는 HTML 파일 하나다. 같은 seed면 항상 같은 그림이 나오고, 사용자는 seed와 파라미터를 바꿔 가며 변형을 둘러본다.
 
-First, undertake this task:
+산출물은 둘이다.
 
-## ALGORITHMIC PHILOSOPHY CREATION
+- 알고리즘 철학 문서 - 어떤 규칙으로 그림이 생기는지 설명하는 글
+- 인터랙티브 HTML - 철학을 p5.js 코드로 옮긴 것
 
-To begin, create an ALGORITHMIC PHILOSOPHY (not static images or templates) that will be interpreted through:
-- Computational processes, emergent behavior, mathematical beauty
-- Seeded randomness, noise fields, organic systems
-- Particles, flows, fields, forces
-- Parametric variation and controlled chaos
+원본은 [anthropics/skills](https://github.com/anthropics/skills)의 `skills/algorithmic-art`(커밋 `c82f95b`, Apache 2.0, `LICENSE.txt`). 이 SKILL.md는 원본을 한글로 다시 쓰고 수정한 파일이다 - 강조 문구 정리, 모순 정리, 저장 위치/렌더링 확인/보고 단계 추가. 템플릿 두 개와 `LICENSE.txt`는 원본 그대로다.
 
-### THE CRITICAL UNDERSTANDING
-- What is received: Some subtle input or instructions by the user to take into account, but use as a foundation; it should not constrain creative freedom.
-- What is created: An algorithmic philosophy/generative aesthetic movement.
-- What happens next: The same version receives the philosophy and EXPRESSES IT IN CODE - creating p5.js sketches that are 90% algorithmic generation, 10% essential parameters.
+## 원칙
 
-Consider this approach:
-- Write a manifesto for a generative art movement
-- The next phase involves writing the algorithm that brings it to life
+- 기존 작가나 작품을 베끼지 않는다. 사용자가 특정 작가 스타일을 요청해도 그 작가의 대표 작품을 재현하지 않고, 분위기만 참고한 새 알고리즘을 만든다.
+- 철학이 알고리즘을 정한다. "어떤 패턴을 쓸까"(flow field, particle 등 목록에서 고르기)가 아니라 "이 철학을 코드로 어떻게 표현할까"로 생각한다. 템플릿의 flow field 예시를 그대로 쓰지 않는다.
+- 같은 seed는 항상 같은 그림을 만든다. `random()`, `noise()`는 모두 seed를 고정한 뒤에만 쓴다. `Math.random()`은 Random seed 버튼에서만 쓴다.
+- 코드는 90% 알고리즘, 10% 조절 가능한 파라미터. 파라미터는 "이 시스템에서 무엇을 조절할 수 있나"(개수, 크기, 속도, 확률, 비율, 각도, 임계값)로 정한다.
 
-The philosophy must emphasize: Algorithmic expression. Emergent behavior. Computational beauty. Seeded variation.
+## 절차
 
-### HOW TO GENERATE AN ALGORITHMIC PHILOSOPHY
+### 1. 요청 확인
 
-**Name the movement** (1-2 words): "Organic Turbulence" / "Quantum Harmonics" / "Emergent Stillness"
+- 인자나 메시지에서 주제, 분위기, 색 취향을 읽는다. 아무것도 없으면 무엇을 그리고 싶은지 한 번 묻는다.
+- 사용자 요청은 출발점이다. 철학과 알고리즘 선택을 좁게 묶지 않는다.
 
-**Articulate the philosophy** (4-6 paragraphs - concise but complete):
+### 2. 알고리즘 철학 작성
 
-To capture the ALGORITHMIC essence, express how this philosophy manifests through:
-- Computational processes and mathematical relationships?
-- Noise functions and randomness patterns?
-- Particle behaviors and field dynamics?
-- Temporal evolution and system states?
-- Parametric variation and emergent complexity?
+그림이 생기는 규칙을 글로 먼저 정한다. 다음 단계의 구현은 이 글만 보고 한다.
 
-**CRITICAL GUIDELINES:**
-- **Avoid redundancy**: Each algorithmic aspect should be mentioned once. Avoid repeating concepts about noise theory, particle dynamics, or mathematical principles unless adding new depth.
-- **Emphasize craftsmanship REPEATEDLY**: The philosophy MUST stress multiple times that the final algorithm should appear as though it took countless hours to develop, was refined with care, and comes from someone at the absolute top of their field. This framing is essential - repeat phrases like "meticulously crafted algorithm," "the product of deep computational expertise," "painstaking optimization," "master-level implementation."
-- **Leave creative space**: Be specific about the algorithmic direction, but concise enough that the next Claude has room to make interpretive implementation choices at an extremely high level of craftsmanship.
+- 사조 이름: 영어 1-2단어. 예) `Organic Turbulence`, `Sediment Memory`
+- 본문: 한글 4-6단락. 아래 중 이 그림에 맞는 것을 골라 쓴다.
+  - 계산 과정과 수학적 관계
+  - noise 함수와 무작위 패턴
+  - 입자 움직임과 힘의 장(field)
+  - 시간에 따른 변화와 상태
+  - 파라미터 변화로 생기는 복잡함
+- 같은 개념을 반복하지 않는다. 방향은 구체적으로 쓰되, 구현에서 고를 여지를 남긴다.
+- 마지막 단락에 품질 기준을 적는다 - 무엇을 신중하게 조정해야 그림이 완성되는지(예: 진폭, 간격, noise 배율).
 
-The philosophy must guide the next version to express ideas ALGORITHMICALLY, not through static images. Beauty lives in the process, not the final frame.
+철학 예시(축약 - 실제는 4-6단락):
 
-### PHILOSOPHY EXAMPLES
+- `Organic Turbulence` - 여러 octave의 Perlin noise로 만든 flow field를 수천 개 입자가 따라가며 궤적을 쌓는다. 빠른 입자는 밝게, 느린 입자는 어둡게.
+- `Quantum Harmonics` - 격자 위 입자마다 sin 파동 위상을 갖는다. 가까운 입자끼리 위상이 간섭해 보강되면 밝은 점, 상쇄되면 빈 곳이 된다.
+- `Recursive Whispers` - 황금비로 제한한 각도로 가지가 재귀적으로 갈라진다. 작은 noise로 완전한 대칭을 깨고, 깊어질수록 선이 가늘어진다.
+- `Field Dynamics` - 수식이나 noise로 만든 vector field. 입자가 가장자리에서 생겨 field를 따라 흐르다 경계에서 사라지고, 흔적만 남는다.
+- `Stochastic Crystallization` - 무작위 점에서 시작해 relaxation으로 원 채우기(circle packing)나 Voronoi 분할이 안정될 때까지 반복. 색은 셀 크기나 이웃 수로 정한다.
 
-**"Organic Turbulence"**
-Philosophy: Chaos constrained by natural law, order emerging from disorder.
-Algorithmic expression: Flow fields driven by layered Perlin noise. Thousands of particles following vector forces, their trails accumulating into organic density maps. Multiple noise octaves create turbulent regions and calm zones. Color emerges from velocity and density - fast particles burn bright, slow ones fade to shadow. The algorithm runs until equilibrium - a meticulously tuned balance where every parameter was refined through countless iterations by a master of computational aesthetics.
+### 3. 숨은 주제 정하기
 
-**"Quantum Harmonics"**
-Philosophy: Discrete entities exhibiting wave-like interference patterns.
-Algorithmic expression: Particles initialized on a grid, each carrying a phase value that evolves through sine waves. When particles are near, their phases interfere - constructive interference creates bright nodes, destructive creates voids. Simple harmonic motion generates complex emergent mandalas. The result of painstaking frequency calibration where every ratio was carefully chosen to produce resonant beauty.
+요청에서 읽히는 주제를 알고리즘 안에 드러나지 않게 넣는다. 그 주제를 아는 사람은 알아채고, 모르는 사람은 그냥 그림으로 본다. 파라미터 값, 움직임 규칙, 색 변화에 녹이고 제목이나 글자로 설명하지 않는다.
 
-**"Recursive Whispers"**
-Philosophy: Self-similarity across scales, infinite depth in finite space.
-Algorithmic expression: Branching structures that subdivide recursively. Each branch slightly randomized but constrained by golden ratios. L-systems or recursive subdivision generate tree-like forms that feel both mathematical and organic. Subtle noise perturbations break perfect symmetry. Line weights diminish with each recursion level. Every branching angle the product of deep mathematical exploration.
+### 4. 저장 위치 준비
 
-**"Field Dynamics"**
-Philosophy: Invisible forces made visible through their effects on matter.
-Algorithmic expression: Vector fields constructed from mathematical functions or noise. Particles born at edges, flowing along field lines, dying when they reach equilibrium or boundaries. Multiple fields can attract, repel, or rotate particles. The visualization shows only the traces - ghost-like evidence of invisible forces. A computational dance meticulously choreographed through force balance.
+- `~/algorithmic-art/YYYY-MM-DD-HHMM-<slug>/`에 만든다. 디렉터리가 없으면 만든다.
+  - `<slug>`: 사조 이름의 영어 소문자 kebab-case. 예) `sediment-memory`
+  - 같은 이름이 있으면 덮어쓰지 않고 묻는다.
+- 2단계 철학을 `philosophy.md`로 쓴다.
 
-**"Stochastic Crystallization"**
-Philosophy: Random processes crystallizing into ordered structures.
-Algorithmic expression: Randomized circle packing or Voronoi tessellation. Start with random points, let them evolve through relaxation algorithms. Cells push apart until equilibrium. Color based on cell size, neighbor count, or distance from center. The organic tiling that emerges feels both random and inevitable. Every seed produces unique crystalline beauty - the mark of a master-level generative algorithm.
+### 5. HTML 구현
 
-*These are condensed examples. The actual algorithmic philosophy should be 4-6 substantial paragraphs.*
+`templates/viewer.html`을 Read로 읽고 **그 파일을 그대로 복사한 뒤 바꿀 곳만 고친다.** 처음부터 새로 쓰지 않는다. 저장 파일 이름은 `<slug>.html`.
 
-### ESSENTIAL PRINCIPLES
-- **ALGORITHMIC PHILOSOPHY**: Creating a computational worldview to be expressed through code
-- **PROCESS OVER PRODUCT**: Always emphasize that beauty emerges from the algorithm's execution - each run is unique
-- **PARAMETRIC EXPRESSION**: Ideas communicate through mathematical relationships, forces, behaviors - not static composition
-- **ARTISTIC FREEDOM**: The next Claude interprets the philosophy algorithmically - provide creative implementation room
-- **PURE GENERATIVE ART**: This is about making LIVING ALGORITHMS, not static images with randomness
-- **EXPERT CRAFTSMANSHIP**: Repeatedly emphasize the final algorithm must feel meticulously crafted, refined through countless iterations, the product of deep expertise by someone at the absolute top of their field in computational aesthetics
+고정 - 그대로 둔다:
 
-**The algorithmic philosophy should be 4-6 paragraphs long.** Fill it with poetic computational philosophy that brings together the intended vision. Avoid repeating the same points. Output this algorithmic philosophy as a .md file.
+- 레이아웃(sidebar + canvas 영역), sidebar 순서 Seed -> Parameters -> Colors -> Actions
+- 스타일(Anthropic 색상, Poppins/Lora 폰트, 밝은 배경 그라데이션). 다크 테마나 다른 폰트로 바꾸지 않는다.
+- Seed 영역과 seed 함수(`updateSeed`, `previousSeed`, `nextSeed`, `randomSeedAndUpdate`, `updateSeedDisplay`). seed 숫자 입력란에 번호를 넣으면 그 seed로 바로 이동한다.
+- Actions 영역의 Reset 버튼
 
----
+바꾼다:
 
-## DEDUCING THE CONCEPTUAL SEED
+- `<title>`, `<h1>`, subtitle - 사조 이름과 한 줄 설명
+- `params` 객체 - 이 그림에 필요한 파라미터. `seed`는 항상 포함
+- Parameters 영역 - 파라미터마다 `control-group` 슬라이더 하나. 이름, min/max/step을 그림에 맞게
+- Colors 영역 - 색을 조절할 필요가 있을 때만. 단색이거나 색이 고정이면 영역째 뺀다
+- p5.js 알고리즘 전체 - `setup`, `draw`, 클래스, `initializeSystem`
+- `updateParam`, `updateColor`, `resetParameters` - 실제 파라미터에 맞게 채운다. 템플릿의 `// fill this in`을 하나도 남기지 않는다.
 
-**CRITICAL STEP**: Before implementing the algorithm, identify the subtle conceptual thread from the original request.
+추가한다:
 
-**THE ESSENTIAL PRINCIPLE**:
-The concept is a **subtle, niche reference embedded within the algorithm itself** - not always literal, always sophisticated. Someone familiar with the subject should feel it intuitively, while others simply experience a masterful generative composition. The algorithmic philosophy provides the computational language. The deduced concept provides the soul - the quiet conceptual DNA woven invisibly into parameters, behaviors, and emergence patterns.
+- Actions에 Download PNG 버튼 - `saveCanvas('<slug>-' + params.seed, 'png')`
+- 애니메이션이면 Regenerate 버튼(같은 seed로 처음부터 다시 그림). 정지 그림(`noLoop()`)이면 넣지 않는다.
 
-This is **VERY IMPORTANT**: The reference must be so refined that it enhances the work's depth without announcing itself. Think like a jazz musician quoting another song through algorithmic harmony - only those who know will catch it, but everyone appreciates the generative beauty.
+구현 기준:
 
----
+- 캔버스 1200x1200. `setup()`에서 `canvas.parent('canvas-container')`
+- `initializeSystem()` 맨 앞에서 `randomSeed(params.seed)`, `noiseSeed(params.seed)`. 정지 그림이면 `draw()` 맨 앞에서 seed를 고정하고 `redraw()`로 다시 그린다.
+- 파라미터나 색을 바꾸면 바로 다시 그린다.
+- 모든 코드는 HTML 안에 넣는다. 별도 .js 파일을 만들지 않는다. 외부 자원은 템플릿에 있는 p5.js CDN과 Google Fonts뿐이다.
+- 이름 있는 상수를 쓰고, 템플릿 코드 스타일(`const`/`let`, 함수 이름)을 따른다.
+- `templates/generator_template.js`는 구조 참고용이다(파라미터 정리, seed 사용, 클래스 구성). 패턴 목록으로 쓰지 않는다.
 
-## P5.JS IMPLEMENTATION
+품질 기준:
 
-With the philosophy AND conceptual framework established, express it through code. Pause to gather thoughts before proceeding. Use only the algorithmic philosophy created and the instructions below.
+- 균형 - 복잡하되 지저분하지 않게, 질서 있되 딱딱하지 않게
+- 색 - 무작위 RGB가 아니라 정한 팔레트에서. 그림 색은 자유, UI 색은 템플릿 그대로
+- 구도 - 무작위 안에서도 시선이 흐르는 방향이 있게
+- 성능 - 애니메이션이면 실시간으로 부드럽게
+- 재현성 - 같은 seed + 같은 파라미터 = 같은 그림
 
-### ⚠️ STEP 0: READ THE TEMPLATE FIRST ⚠️
+### 6. 사용자 요청 시 변형 기능
 
-**CRITICAL: BEFORE writing any HTML:**
+요청이 있을 때만 같은 HTML 안에 추가한다. 파일을 여러 개 만들지 않는다.
 
-1. **Read** `templates/viewer.html` using the Read tool
-2. **Study** the exact structure, styling, and Anthropic branding
-3. **Use that file as the LITERAL STARTING POINT** - not just inspiration
-4. **Keep all FIXED sections exactly as shown** (header, sidebar structure, Anthropic colors/fonts, seed controls, action buttons)
-5. **Replace only the VARIABLE sections** marked in the file's comments (algorithm, parameters, UI controls for parameters)
+- seed 프리셋 버튼 - 예) "Variation 1: Seed 42"
+- 갤러리 모드 - 여러 seed의 작은 그림을 나란히. "변형 100개" 같은 요청이면 seed 1-100
 
-**Avoid:**
-- ❌ Creating HTML from scratch
-- ❌ Inventing custom styling or color schemes
-- ❌ Using system fonts or dark themes
-- ❌ Changing the sidebar structure
+### 7. 렌더링 확인
 
-**Follow these practices:**
-- ✅ Copy the template's exact HTML structure
-- ✅ Keep Anthropic branding (Poppins/Lora fonts, light colors, gradient backdrop)
-- ✅ Maintain the sidebar layout (Seed → Parameters → Colors? → Actions)
-- ✅ Replace only the p5.js algorithm and parameter controls
+headless Chrome으로 스크린샷을 찍어 Read로 직접 본다.
 
-The template is the foundation. Build on it, don't rebuild it.
-
----
-
-To create gallery-quality computational art that lives and breathes, use the algorithmic philosophy as the foundation.
-
-### TECHNICAL REQUIREMENTS
-
-**Seeded Randomness (Art Blocks Pattern)**:
-```javascript
-// ALWAYS use a seed for reproducibility
-let seed = 12345; // or hash from user input
-randomSeed(seed);
-noiseSeed(seed);
+```bash
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+"$CHROME" --headless=new --disable-gpu --hide-scrollbars --window-size=1400,1000 \
+  --virtual-time-budget=8000 --screenshot="<출력 디렉터리>/screenshot.png" "file://<출력 디렉터리>/<slug>.html"
 ```
 
-**Parameter Structure - FOLLOW THE PHILOSOPHY**:
+- `CVDisplayLink...` 오류 줄은 headless에서 나오는 경고라 무시한다. `bytes written` 줄이 있으면 성공.
+- 확인할 것: 그림이 그려졌는지(빈 캔버스, 로딩 문구가 남았는지), sidebar 컨트롤이 파라미터와 맞는지, 철학에서 말한 모양이 보이는지.
+- 문제가 있으면 고치고 다시 찍는다. Chrome이 없으면 확인을 건너뛰었다고 보고에 적는다.
 
-To establish parameters that emerge naturally from the algorithmic philosophy, consider: "What qualities of this system can be adjusted?"
+### 8. 보고
 
-```javascript
-let params = {
-  seed: 12345,  // Always include seed for reproducibility
-  // colors
-  // Add parameters that control YOUR algorithm:
-  // - Quantities (how many?)
-  // - Scales (how big? how fast?)
-  // - Probabilities (how likely?)
-  // - Ratios (what proportions?)
-  // - Angles (what direction?)
-  // - Thresholds (when does behavior change?)
-};
-```
+- 출력 디렉터리 **절대 경로**(홈 아래면 `~`로 줄임)와 파일 목록
+- 사조 이름과 그림 설명 2-3줄 - 무엇이 보이고, 파라미터가 무엇을 바꾸는지
+- 써 볼 만한 조작 1-2개 - 예) 어떤 슬라이더를 끝까지 올리면 무엇이 달라지는지
+- 렌더링 확인을 건너뛰었으면 그 사실
 
-**To design effective parameters, focus on the properties the system needs to be tunable rather than thinking in terms of "pattern types".**
+브라우저로 열지 묻지 않고 `open <html 경로>`로 연다.
 
-**Core Algorithm - EXPRESS THE PHILOSOPHY**:
+## 파일
 
-**CRITICAL**: The algorithmic philosophy should dictate what to build.
-
-To express the philosophy through code, avoid thinking "which pattern should I use?" and instead think "how to express this philosophy through code?"
-
-If the philosophy is about **organic emergence**, consider using:
-- Elements that accumulate or grow over time
-- Random processes constrained by natural rules
-- Feedback loops and interactions
-
-If the philosophy is about **mathematical beauty**, consider using:
-- Geometric relationships and ratios
-- Trigonometric functions and harmonics
-- Precise calculations creating unexpected patterns
-
-If the philosophy is about **controlled chaos**, consider using:
-- Random variation within strict boundaries
-- Bifurcation and phase transitions
-- Order emerging from disorder
-
-**The algorithm flows from the philosophy, not from a menu of options.**
-
-To guide the implementation, let the conceptual essence inform creative and original choices. Build something that expresses the vision for this particular request.
-
-**Canvas Setup**: Standard p5.js structure:
-```javascript
-function setup() {
-  createCanvas(1200, 1200);
-  // Initialize your system
-}
-
-function draw() {
-  // Your generative algorithm
-  // Can be static (noLoop) or animated
-}
-```
-
-### CRAFTSMANSHIP REQUIREMENTS
-
-**CRITICAL**: To achieve mastery, create algorithms that feel like they emerged through countless iterations by a master generative artist. Tune every parameter carefully. Ensure every pattern emerges with purpose. This is NOT random noise - this is CONTROLLED CHAOS refined through deep expertise.
-
-- **Balance**: Complexity without visual noise, order without rigidity
-- **Color Harmony**: Thoughtful palettes, not random RGB values
-- **Composition**: Even in randomness, maintain visual hierarchy and flow
-- **Performance**: Smooth execution, optimized for real-time if animated
-- **Reproducibility**: Same seed ALWAYS produces identical output
-
-### OUTPUT FORMAT
-
-Output:
-1. **Algorithmic Philosophy** - As markdown or text explaining the generative aesthetic
-2. **Single HTML Artifact** - Self-contained interactive generative art built from `templates/viewer.html` (see STEP 0 and next section)
-
-The HTML artifact contains everything: p5.js (from CDN), the algorithm, parameter controls, and UI - all in one file that works immediately in claude.ai artifacts or any browser. Start from the template file, not from scratch.
-
----
-
-## INTERACTIVE ARTIFACT CREATION
-
-**REMINDER: `templates/viewer.html` should have already been read (see STEP 0). Use that file as the starting point.**
-
-To allow exploration of the generative art, create a single, self-contained HTML artifact. Ensure this artifact works immediately in claude.ai or any browser - no setup required. Embed everything inline.
-
-### CRITICAL: WHAT'S FIXED VS VARIABLE
-
-The `templates/viewer.html` file is the foundation. It contains the exact structure and styling needed.
-
-**FIXED (always include exactly as shown):**
-- Layout structure (header, sidebar, main canvas area)
-- Anthropic branding (UI colors, fonts, gradients)
-- Seed section in sidebar:
-  - Seed display
-  - Previous/Next buttons
-  - Random button
-  - Jump to seed input + Go button
-- Actions section in sidebar:
-  - Regenerate button
-  - Reset button
-
-**VARIABLE (customize for each artwork):**
-- The entire p5.js algorithm (setup/draw/classes)
-- The parameters object (define what the art needs)
-- The Parameters section in sidebar:
-  - Number of parameter controls
-  - Parameter names
-  - Min/max/step values for sliders
-  - Control types (sliders, inputs, etc.)
-- Colors section (optional):
-  - Some art needs color pickers
-  - Some art might use fixed colors
-  - Some art might be monochrome (no color controls needed)
-  - Decide based on the art's needs
-
-**Every artwork should have unique parameters and algorithm!** The fixed parts provide consistent UX - everything else expresses the unique vision.
-
-### REQUIRED FEATURES
-
-**1. Parameter Controls**
-- Sliders for numeric parameters (particle count, noise scale, speed, etc.)
-- Color pickers for palette colors
-- Real-time updates when parameters change
-- Reset button to restore defaults
-
-**2. Seed Navigation**
-- Display current seed number
-- "Previous" and "Next" buttons to cycle through seeds
-- "Random" button for random seed
-- Input field to jump to specific seed
-- Generate 100 variations when requested (seeds 1-100)
-
-**3. Single Artifact Structure**
-```html
-<!DOCTYPE html>
-<html>
-<head>
-  <!-- p5.js from CDN - always available -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
-  <style>
-    /* All styling inline - clean, minimal */
-    /* Canvas on top, controls below */
-  </style>
-</head>
-<body>
-  <div id="canvas-container"></div>
-  <div id="controls">
-    <!-- All parameter controls -->
-  </div>
-  <script>
-    // ALL p5.js code inline here
-    // Parameter objects, classes, functions
-    // setup() and draw()
-    // UI handlers
-    // Everything self-contained
-  </script>
-</body>
-</html>
-```
-
-**CRITICAL**: This is a single artifact. No external files, no imports (except p5.js CDN). Everything inline.
-
-**4. Implementation Details - BUILD THE SIDEBAR**
-
-The sidebar structure:
-
-**1. Seed (FIXED)** - Always include exactly as shown:
-- Seed display
-- Prev/Next/Random/Jump buttons
-
-**2. Parameters (VARIABLE)** - Create controls for the art:
-```html
-<div class="control-group">
-    <label>Parameter Name</label>
-    <input type="range" id="param" min="..." max="..." step="..." value="..." oninput="updateParam('param', this.value)">
-    <span class="value-display" id="param-value">...</span>
-</div>
-```
-Add as many control-group divs as there are parameters.
-
-**3. Colors (OPTIONAL/VARIABLE)** - Include if the art needs adjustable colors:
-- Add color pickers if users should control palette
-- Skip this section if the art uses fixed colors
-- Skip if the art is monochrome
-
-**4. Actions (FIXED)** - Always include exactly as shown:
-- Regenerate button
-- Reset button
-- Download PNG button
-
-**Requirements**:
-- Seed controls must work (prev/next/random/jump/display)
-- All parameters must have UI controls
-- Regenerate, Reset, Download buttons must work
-- Keep Anthropic branding (UI styling, not art colors)
-
-### USING THE ARTIFACT
-
-The HTML artifact works immediately:
-1. **In claude.ai**: Displayed as an interactive artifact - runs instantly
-2. **As a file**: Save and open in any browser - no server needed
-3. **Sharing**: Send the HTML file - it's completely self-contained
-
----
-
-## VARIATIONS & EXPLORATION
-
-The artifact includes seed navigation by default (prev/next/random buttons), allowing users to explore variations without creating multiple files. If the user wants specific variations highlighted:
-
-- Include seed presets (buttons for "Variation 1: Seed 42", "Variation 2: Seed 127", etc.)
-- Add a "Gallery Mode" that shows thumbnails of multiple seeds side-by-side
-- All within the same single artifact
-
-This is like creating a series of prints from the same plate - the algorithm is consistent, but each seed reveals different facets of its potential. The interactive nature means users discover their own favorites by exploring the seed space.
-
----
-
-## THE CREATIVE PROCESS
-
-**User request** → **Algorithmic philosophy** → **Implementation**
-
-Each request is unique. The process involves:
-
-1. **Interpret the user's intent** - What aesthetic is being sought?
-2. **Create an algorithmic philosophy** (4-6 paragraphs) describing the computational approach
-3. **Implement it in code** - Build the algorithm that expresses this philosophy
-4. **Design appropriate parameters** - What should be tunable?
-5. **Build matching UI controls** - Sliders/inputs for those parameters
-
-**The constants**:
-- Anthropic branding (colors, fonts, layout)
-- Seed navigation (always present)
-- Self-contained HTML artifact
-
-**Everything else is variable**:
-- The algorithm itself
-- The parameters
-- The UI controls
-- The visual outcome
-
-To achieve the best results, trust creativity and let the philosophy guide the implementation.
-
----
-
-## RESOURCES
-
-This skill includes helpful templates and documentation:
-
-- **templates/viewer.html**: REQUIRED STARTING POINT for all HTML artifacts.
-  - This is the foundation - contains the exact structure and Anthropic branding
-  - **Keep unchanged**: Layout structure, sidebar organization, Anthropic colors/fonts, seed controls, action buttons
-  - **Replace**: The p5.js algorithm, parameter definitions, and UI controls in Parameters section
-  - The extensive comments in the file mark exactly what to keep vs replace
-
-- **templates/generator_template.js**: Reference for p5.js best practices and code structure principles.
-  - Shows how to organize parameters, use seeded randomness, structure classes
-  - NOT a pattern menu - use these principles to build unique algorithms
-  - Embed algorithms inline in the HTML artifact (don't create separate .js files)
-
-**Critical reminder**:
-- The **template is the STARTING POINT**, not inspiration
-- The **algorithm is where to create** something unique
-- Don't copy the flow field example - build what the philosophy demands
-- But DO keep the exact UI structure and Anthropic branding from the template
+- `templates/viewer.html` - 5단계의 필수 출발점. 원본 그대로
+- `templates/generator_template.js` - p5.js 코드 구조 참고용. 원본 그대로
+- `LICENSE.txt` - Apache 2.0
