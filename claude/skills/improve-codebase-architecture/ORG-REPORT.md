@@ -143,7 +143,7 @@ flowchart LR
 
 ## org 표기
 
-[walkthrough](../walkthrough/SKILL.md)의 "org 표기" 규칙을 따른다. 요지:
+[reading-doc.md](../shared/reading-doc.md)의 "org 표기" 규칙을 따른다. 요지:
 
 - 코드 위치는 [code-locations.md](../shared/code-locations.md)의 org 규칙 - `[[file:/abs/path/foo.ts::42][foo.ts:42]]`, verbatim으로 감싸지 않는다.
 - 본문은 [org-writing.md](../shared/org-writing.md)의 짧은 문장 plain list 규칙.
