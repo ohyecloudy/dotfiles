@@ -1,130 +1,129 @@
 ---
 name: canvas-design
-description: Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original visual designs, never copying existing artists' work to avoid copyright violations.
+description: 디자인 철학 문서(.md)를 먼저 쓰고, 그 철학을 Python + Pillow 코드로 그려 포스터나 아트 같은 정적 작품을 PNG(여러 장이면 PDF)로 만들어 ~/canvas-design/에 저장. 글자는 번들 폰트(canvas-fonts/)만 쓰고, 결과 이미지를 직접 보며 겹침과 여백을 다듬음. 사용자가 포스터, 아트 작품, 그래픽 디자인, 표지 같은 정적인 이미지를 만들어 달라고 할 때 사용. 움직이거나 파라미터를 조절하는 그림이면 algorithmic-art를 씀. 기존 작가 작품을 베끼지 않고 새로 만듦. 원본은 anthropics/skills의 canvas-design.
+argument-hint: "만들고 싶은 작품의 주제, 용도, 분위기 (생략하면 묻는다)"
 license: Complete terms in LICENSE.txt
 ---
 
-These are instructions for creating design philosophies - aesthetic movements that are then EXPRESSED VISUALLY. Output only .md files, .pdf files, and .png files.
+# canvas-design
 
-Complete this in two steps:
-1. Design Philosophy Creation (.md file)
-2. Express by creating it on a canvas (.pdf file or .png file)
+포스터, 아트 작품 같은 정적인 이미지를 코드로 그려 만든다. 산출물은 셋이다.
 
-First, undertake this task:
+- 디자인 철학 문서 - 작품의 시각 규칙을 설명하는 글
+- 렌더링 스크립트 - 철학을 그림으로 옮긴 Python 코드. 다시 실행하면 같은 이미지가 나온다
+- 작품 - PNG 한 장. 여러 페이지를 요청하면 PDF 하나
 
-## DESIGN PHILOSOPHY CREATION
+원본은 [anthropics/skills](https://github.com/anthropics/skills)의 `skills/canvas-design`(커밋 `c82f95b`, Apache 2.0, `LICENSE.txt`). 이 SKILL.md는 원본을 한글로 다시 쓰고 수정한 파일이다 - 강조 문구와 모순 정리, 렌더링 방법과 폰트 정책 지정, 저장 위치/확인/보고 단계 추가. `canvas-fonts/`(폰트별 OFL 라이선스 포함)와 `LICENSE.txt`는 원본 그대로다.
 
-To begin, create a VISUAL PHILOSOPHY (not layouts or templates) that will be interpreted through:
-- Form, space, color, composition
-- Images, graphics, shapes, patterns
-- Minimal text as visual accent
+## algorithmic-art와 나누는 기준
 
-### THE CRITICAL UNDERSTANDING
-- What is received: Some subtle input or instructions by the user that should be taken into account, but used as a foundation; it should not constrain creative freedom.
-- What is created: A design philosophy/aesthetic movement.
-- What happens next: Then, the same version receives the philosophy and EXPRESSES IT VISUALLY - creating artifacts that are 90% visual design, 10% essential text.
+- 정적인 한 장(인쇄물, 표지, 포스터) -> canvas-design
+- 움직이는 그림, seed나 슬라이더로 변형을 둘러보는 그림 -> algorithmic-art
 
-Consider this approach:
-- Write a manifesto for an art movement
-- The next phase involves making the artwork
+## 원칙
 
-The philosophy must emphasize: Visual expression. Spatial communication. Artistic interpretation. Minimal words.
+- 기존 작가나 작품을 베끼지 않는다. 특정 작가 스타일을 요청받아도 대표 작품을 재현하지 않고, 분위기만 참고한 새 디자인을 만든다.
+- 그림 90%, 글자 10%. 글자는 설명문이 아니라 화면 구성의 일부다 - 짧은 단어, 라벨, 번호.
+- 영화, 게임, 책 관련 요청이어도 만화풍이나 아마추어 느낌이 아니라 정돈된 디자인 작품으로 만든다.
+- 아무것도 겹치거나 캔버스 밖으로 나가지 않는다. 모든 요소는 여백 안에 있고, 요소 사이에 충분한 간격이 있다.
+- 색은 제한된 팔레트(보통 2-4색)에서 고른다.
 
-### HOW TO GENERATE A VISUAL PHILOSOPHY
+## 절차
 
-**Name the movement** (1-2 words): "Brutalist Joy" / "Chromatic Silence" / "Metabolist Dreams"
+### 1. 요청 확인
 
-**Articulate the philosophy** (4-6 paragraphs - concise but complete):
+- 인자나 메시지에서 주제, 용도(포스터, 표지 등), 분위기, 크기, 페이지 수를 읽는다. 아무것도 없으면 무엇을 만들고 싶은지 한 번 묻는다.
+- 크기를 따로 말하지 않으면 세로 2400x3200(3:4).
+- 사용자 요청은 출발점이다. 철학과 디자인 선택을 좁게 묶지 않는다.
 
-To capture the VISUAL essence, express how the philosophy manifests through:
-- Space and form
-- Color and material
-- Scale and rhythm
-- Composition and balance
-- Visual hierarchy
+### 2. 디자인 철학 작성
 
-**CRITICAL GUIDELINES:**
-- **Avoid redundancy**: Each design aspect should be mentioned once. Avoid repeating points about color theory, spatial relationships, or typographic principles unless adding new depth.
-- **Emphasize craftsmanship REPEATEDLY**: The philosophy MUST stress multiple times that the final work should appear as though it took countless hours to create, was labored over with care, and comes from someone at the absolute top of their field. This framing is essential - repeat phrases like "meticulously crafted," "the product of deep expertise," "painstaking attention," "master-level execution."
-- **Leave creative space**: Remain specific about the aesthetic direction, but concise enough that the next Claude has room to make interpretive choices also at a extremely high level of craftmanship.
+작품의 시각 규칙을 글로 먼저 정한다. 그림은 이 글을 보고 그린다.
 
-The philosophy must guide the next version to express ideas VISUALLY, not through text. Information lives in design, not paragraphs.
+- 사조 이름: 영어 1-2단어. 예) `Brutalist Joy`, `Chord Cartography`
+- 본문: 한글 4-6단락. 아래 중 이 작품에 맞는 것을 골라 한 번씩만 쓴다.
+  - 공간과 형태
+  - 색과 재질
+  - 크기와 리듬
+  - 구도와 균형
+  - 시각적 위계(무엇이 먼저 보이는가)
+- 철학은 특정 주제를 말하지 않고 어디에나 쓸 수 있게 일반적으로 쓴다. 주제는 3단계에서 따로 넣는다.
+- 마지막 단락에 무엇을 정밀하게 맞춰야 완성되는지 적는다(예: 점 크기, 간격, 여백, 글자 크기).
 
-### PHILOSOPHY EXAMPLES
+철학 예시(축약 - 실제는 4-6단락):
 
-**"Concrete Poetry"**
-Philosophy: Communication through monumental form and bold geometry.
-Visual expression: Massive color blocks, sculptural typography (huge single words, tiny labels), Brutalist spatial divisions, Polish poster energy meets Le Corbusier. Ideas expressed through visual weight and spatial tension, not explanation. Text as rare, powerful gesture - never paragraphs, only essential words integrated into the visual architecture. Every element placed with the precision of a master craftsman.
+- `Concrete Poetry` - 거대한 색면과 조각 같은 글자(아주 큰 단어 하나와 아주 작은 라벨). 굵은 기하학적 공간 분할로 무게와 긴장을 만든다.
+- `Chromatic Language` - 색이 정보를 전한다. 정밀한 기하 색면이 의미를 나누고, 작은 sans-serif 라벨만 색이 보여 주는 것을 짚는다.
+- `Analog Meditation` - 종이 결, 번지는 잉크, 넓은 빈 공간. 글자는 작고 절제되어 있고 짧은 구절만 드문드문 나온다.
+- `Organic Systems` - 둥근 형태가 모이고 자라는 모듈 구성. 도해와 아이콘으로 관계를 보여 주고, 글자는 핵심 라벨만 떠 있다.
+- `Geometric Silence` - 격자 기반의 정밀함, 강한 그래픽, 큰 빈 공간. 구조가 말하고 글자는 작게 남는다.
 
-**"Chromatic Language"**
-Philosophy: Color as the primary information system.
-Visual expression: Geometric precision where color zones create meaning. Typography minimal - small sans-serif labels letting chromatic fields communicate. Think Josef Albers' interaction meets data visualization. Information encoded spatially and chromatically. Words only to anchor what color already shows. The result of painstaking chromatic calibration.
+### 3. 숨은 주제 정하기
 
-**"Analog Meditation"**
-Philosophy: Quiet visual contemplation through texture and breathing room.
-Visual expression: Paper grain, ink bleeds, vast negative space. Photography and illustration dominate. Typography whispered (small, restrained, serving the visual). Japanese photobook aesthetic. Images breathe across pages. Text appears sparingly - short phrases, never explanatory blocks. Each composition balanced with the care of a meditation practice.
+요청에서 읽히는 주제를 작품 안에 드러나지 않게 넣는다. 그 주제를 아는 사람은 알아채고, 모르는 사람은 그냥 추상 구성으로 본다. 형태, 색, 배치, 개수에 녹이고 제목이나 설명문으로 말하지 않는다.
 
-**"Organic Systems"**
-Philosophy: Natural clustering and modular growth patterns.
-Visual expression: Rounded forms, organic arrangements, color from nature through architecture. Information shown through visual diagrams, spatial relationships, iconography. Text only for key labels floating in space. The composition tells the story through expert spatial orchestration.
+### 4. 저장 위치 준비
 
-**"Geometric Silence"**
-Philosophy: Pure order and restraint.
-Visual expression: Grid-based precision, bold photography or stark graphics, dramatic negative space. Typography precise but minimal - small essential text, large quiet zones. Swiss formalism meets Brutalist material honesty. Structure communicates, not words. Every alignment the work of countless refinements.
+- `~/canvas-design/YYYY-MM-DD-HHMM-<slug>/`에 만든다. 디렉터리가 없으면 만든다.
+  - `<slug>`: 사조 이름의 영어 소문자 kebab-case. 예) `chord-cartography`
+  - 같은 이름이 있으면 덮어쓰지 않고 묻는다.
+- 2단계 철학을 `philosophy.md`로 쓴다.
 
-*These are condensed examples. The actual design philosophy should be 4-6 substantial paragraphs.*
+### 5. 렌더링 스크립트 작성
 
-### ESSENTIAL PRINCIPLES
-- **VISUAL PHILOSOPHY**: Create an aesthetic worldview to be expressed through design
-- **MINIMAL TEXT**: Always emphasize that text is sparse, essential-only, integrated as visual element - never lengthy
-- **SPATIAL EXPRESSION**: Ideas communicate through space, form, color, composition - not paragraphs
-- **ARTISTIC FREEDOM**: The next Claude interprets the philosophy visually - provide creative room
-- **PURE DESIGN**: This is about making ART OBJECTS, not documents with decoration
-- **EXPERT CRAFTSMANSHIP**: Repeatedly emphasize the final work must look meticulously crafted, labored over with care, the product of countless hours by someone at the top of their field
+`render.py`를 Write로 만든다. Pillow로 그린다.
 
-**The design philosophy should be 4-6 paragraphs long.** Fill it with poetic design philosophy that brings together the core vision. Avoid repeating the same points. Keep the design philosophy generic without mentioning the intention of the art, as if it can be used wherever. Output the design philosophy as a .md file.
+- 실행: `uv run -q --no-project --with pillow -- python -I <출력 디렉터리>/render.py <폰트 디렉터리> <출력 파일>`
+  - `<폰트 디렉터리>`: 이 스킬의 `canvas-fonts/` 절대 경로. 스크립트 안에 경로를 박지 않고 인자로 받는다.
+  - 출력 파일은 `<slug>.png`. 여러 페이지면 `<slug>.pdf`(Pillow `save(..., save_all=True, append_images=...)`).
+  - uv가 없으면 설치 방법만 알리고 멈춘다. 전역 pip 설치를 하지 않는다.
+- 파일 맨 위 docstring에 역할 한 줄. 색, 크기, 여백, 좌표 같은 값은 이름 있는 상수로 둔다.
+- 무작위를 쓰면 `random.Random(<고정 seed>)`로 - 다시 실행해도 같은 이미지가 나와야 한다.
+- 계단 현상을 줄이려고 2배 크기로 그린 뒤 `Image.LANCZOS`로 줄인다.
+- 글자
+  - 번들 `canvas-fonts/`의 `.ttf`만 쓴다. 폰트를 내려받지 않는다. 원하는 느낌이 없으면 가장 가까운 번들 폰트를 고른다.
+  - 대부분 가늘고 작게. 공연 포스터처럼 맥락상 강한 글자가 맞으면 크고 굵게 써도 된다.
+  - 성격이 다른 폰트 2종 안팎을 섞는다(예: 제목용 1종 + 라벨용 mono 1종). `ls <폰트 디렉터리>`로 고른다.
+- 구성 방향(원본 스킬이 권하는 기본값, 철학에 맞지 않으면 따르지 않는다)
+  - 반복되는 패턴과 정확한 도형
+  - 가상의 학문이 남긴 관측 도판처럼 - 촘촘하게 쌓인 표시, 반복 요소, 작은 기술적 라벨과 번호
+  - 짧은 구절이나 세부를 구석에 조용히 두어 작품을 고정한다
 
----
+### 6. 렌더링과 확인
 
-## DEDUCING THE SUBTLE REFERENCE
+스크립트를 실행하고 결과 PNG를 Read로 직접 본다(PDF면 페이지마다 PNG로도 저장해 본다).
 
-**CRITICAL STEP**: Before creating the canvas, identify the subtle conceptual thread from the original request.
+- 전체 화면만으로는 작은 겹침이 안 보인다. 글자, 선 끝, 가장 촘촘한 곳은 잘라서 확대해 본다.
+  - `magick <slug>.png -crop <W>x<H>+<X>+<Y> <출력 디렉터리>/detail.png`
+- 확인할 것
+  - 겹치는 요소, 캔버스 밖으로 나간 요소, 여백이 좁은 곳
+  - 의도한 위치에 정확히 놓였는지(예: 강조점이 반복 패턴의 격자 위치에 있는지)
+  - 글자가 깨지지 않고 원하는 폰트로 나오는지
+- 실행이 실패하면 stderr를 보고 고친다. 같은 오류가 반복되면 멈추고 보고한다.
 
-**THE ESSENTIAL PRINCIPLE**:
-The topic is a **subtle, niche reference embedded within the art itself** - not always literal, always sophisticated. Someone familiar with the subject should feel it intuitively, while others simply experience a masterful abstract composition. The design philosophy provides the aesthetic language. The deduced topic provides the soul - the quiet conceptual DNA woven invisibly into form, color, and composition.
+### 7. 다듬기
 
-This is **VERY IMPORTANT**: The reference must be refined so it enhances the work's depth without announcing itself. Think like a jazz musician quoting another song - only those who know will catch it, but everyone appreciates the music.
+한 번 더 고친다. **새 그래픽을 더하지 않고** 이미 있는 것을 정확하게 맞춘다. 새 함수나 도형을 추가하고 싶어지면 멈추고 "이미 있는 것을 어떻게 더 정돈할까"를 먼저 생각한다.
 
----
+- 6단계에서 찾은 겹침, 어긋남, 여백 문제를 고친다.
+- 간격, 크기, 색 대비를 맞춘다. 필터나 폰트 교체 같은 큰 변경보다 위치와 비율 조정이 우선이다.
+- 다시 렌더링해 6단계 확인을 반복한다. 확대 이미지 `detail.png`는 확인이 끝나면 지운다.
 
-## CANVAS CREATION
+### 8. 여러 페이지 (요청 시)
 
-With both the philosophy and the conceptual framework established, express it on a canvas. Take a moment to gather thoughts and clear the mind. Use the design philosophy created and the instructions below to craft a masterpiece, embodying all aspects of the philosophy with expert craftsmanship.
+- 같은 철학을 따르되 페이지마다 다른 변주. 첫 페이지를 책의 한 장으로 보고 뒤 페이지가 이어지는 이야기처럼 구성한다.
+- 모든 페이지를 PDF 하나로 묶는다. 페이지마다 6-7단계를 거친다.
 
-**IMPORTANT**: For any type of content, even if the user requests something for a movie/game/book, the approach should still be sophisticated. Never lose sight of the idea that this should be art, not something that's cartoony or amateur.
+### 9. 보고
 
-To create museum or magazine quality work, use the design philosophy as the foundation. Create one single page, highly visual, design-forward PDF or PNG output (unless asked for more pages). Generally use repeating patterns and perfect shapes. Treat the abstract philosophical design as if it were a scientific bible, borrowing the visual language of systematic observation—dense accumulation of marks, repeated elements, or layered patterns that build meaning through patient repetition and reward sustained viewing. Add sparse, clinical typography and systematic reference markers that suggest this could be a diagram from an imaginary discipline, treating the invisible subject with the same reverence typically reserved for documenting observable phenomena. Anchor the piece with simple phrase(s) or details positioned subtly, using a limited color palette that feels intentional and cohesive. Embrace the paradox of using analytical visual language to express ideas about human experience: the result should feel like an artifact that proves something ephemeral can be studied, mapped, and understood through careful attention. This is true art. 
+- 출력 디렉터리 **절대 경로**(홈 아래면 `~`로 줄임)와 파일 목록
+- 사조 이름과 작품 설명 2-3줄 - 무엇이 보이는지
+- 숨은 주제와 그것을 어디에 넣었는지 한 줄
+- 다듬기에서 고친 것 1-3개
 
-**Text as a contextual element**: Text is always minimal and visual-first, but let context guide whether that means whisper-quiet labels or bold typographic gestures. A punk venue poster might have larger, more aggressive type than a minimalist ceramics studio identity. Most of the time, font should be thin. All use of fonts must be design-forward and prioritize visual communication. Regardless of text scale, nothing falls off the page and nothing overlaps. Every element must be contained within the canvas boundaries with proper margins. Check carefully that all text, graphics, and visual elements have breathing room and clear separation. This is non-negotiable for professional execution. **IMPORTANT: Use different fonts if writing text. Search the `./canvas-fonts` directory. Regardless of approach, sophistication is non-negotiable.**
+`open <작품 경로>`로 연다.
 
-Download and use whatever fonts are needed to make this a reality. Get creative by making the typography actually part of the art itself -- if the art is abstract, bring the font onto the canvas, not typeset digitally.
+## 파일
 
-To push boundaries, follow design instinct/intuition while using the philosophy as a guiding principle. Embrace ultimate design freedom and choice. Push aesthetics and design to the frontier. 
-
-**CRITICAL**: To achieve human-crafted quality (not AI-generated), create work that looks like it took countless hours. Make it appear as though someone at the absolute top of their field labored over every detail with painstaking care. Ensure the composition, spacing, color choices, typography - everything screams expert-level craftsmanship. Double-check that nothing overlaps, formatting is flawless, every detail perfect. Create something that could be shown to people to prove expertise and rank as undeniably impressive.
-
-Output the final result as a single, downloadable .pdf or .png file, alongside the design philosophy used as a .md file.
-
----
-
-## FINAL STEP
-
-**IMPORTANT**: The user ALREADY said "It isn't perfect enough. It must be pristine, a masterpiece if craftsmanship, as if it were about to be displayed in a museum."
-
-**CRITICAL**: To refine the work, avoid adding more graphics; instead refine what has been created and make it extremely crisp, respecting the design philosophy and the principles of minimalism entirely. Rather than adding a fun filter or refactoring a font, consider how to make the existing composition more cohesive with the art. If the instinct is to call a new function or draw a new shape, STOP and instead ask: "How can I make what's already here more of a piece of art?"
-
-Take a second pass. Go back to the code and refine/polish further to make this a philosophically designed masterpiece.
-
-## MULTI-PAGE OPTION
-
-To create additional pages when requested, create more creative pages along the same lines as the design philosophy but distinctly different as well. Bundle those pages in the same .pdf or many .pngs. Treat the first page as just a single page in a whole coffee table book waiting to be filled. Make the next pages unique twists and memories of the original. Have them almost tell a story in a very tasteful way. Exercise full creative freedom.
+- `canvas-fonts/` - 번들 폰트 29종(`.ttf` 54개)과 패밀리별 OFL 라이선스. 원본 그대로
+- `LICENSE.txt` - Apache 2.0
