@@ -1,8 +1,7 @@
 ---
 name: to-org
-description: HTML, markdown, 텍스트 문서(또는 붙여넣은 내용)를 한글 org 문서로 변환해 ~/to-org/에 저장. 영어 원문은 한글로 번역하고, 한글 원문은 형식만 바꿈. 내용을 더하거나 요약해서 빼지 않음. 예) /insights 보고서(~/.claude/usage-data/report.html)를 한글 org로.
+description: HTML, markdown, 텍스트 문서(또는 붙여넣은 내용)를 한글 org 문서로 변환해 ~/to-org/에 저장. 영어 원문은 한글로 번역하고, 한글 원문은 형식만 바꿈. 내용을 더하거나 요약해서 빼지 않음. 예) /insights 보고서(~/.claude/usage-data/report.html)를 한글 org로. 사용자가 문서를 org로 바꿔 달라고 하거나, 영어 보고서나 웹 문서를 Emacs에서 읽을 한글 org로 옮겨 달라고 할 때 사용.
 argument-hint: "원본 파일 경로 (생략하면 붙여넣은 내용)"
-disable-model-invocation: true
 ---
 
 # to-org
