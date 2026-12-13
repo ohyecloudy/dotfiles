@@ -1,8 +1,7 @@
 ---
 name: algorithmic-art
-description: p5.js로 seed 기반 제너레이티브 아트(generative art)를 만들어 ~/algorithmic-art/에 저장. 알고리즘 철학 문서(.md)를 먼저 쓰고, templates/viewer.html을 바탕으로 파라미터 슬라이더와 seed 이동이 있는 HTML 파일 하나를 만든 뒤 headless 브라우저 스크린샷으로 렌더링을 확인. 기존 작가 작품을 베끼지 않고 새로 만듦. 원본은 anthropics/skills의 algorithmic-art.
+description: p5.js로 seed 기반 제너레이티브 아트(generative art)를 만들어 ~/algorithmic-art/에 저장. 알고리즘 철학 문서(.md)를 먼저 쓰고, templates/viewer.html을 바탕으로 파라미터 슬라이더와 seed 이동이 있는 HTML 파일 하나를 만든 뒤 headless 브라우저 스크린샷으로 렌더링을 확인. 사용자가 코드로 그림을 만들어 달라고 하거나 generative art, algorithmic art, flow field, particle system, p5.js 그림을 요청할 때 사용. 기존 작가 작품을 베끼지 않고 새로 만듦. 원본은 anthropics/skills의 algorithmic-art.
 argument-hint: "만들고 싶은 그림의 주제나 분위기 (생략하면 묻는다)"
-disable-model-invocation: true
 license: Complete terms in LICENSE.txt
 ---
 
