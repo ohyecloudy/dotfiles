@@ -48,7 +48,7 @@ disable-model-invocation: true
 
 ### 4. 세션 분석 (서브에이전트)
 
-`batches.json`의 묶음마다 Agent 도구로 `general-purpose` 서브에이전트를 **병렬**로 띄운다. 프롬프트:
+`batches.json`의 묶음마다 Agent 도구로 `general-purpose` 서브에이전트를 `model: "sonnet"`으로 **병렬**로 띄운다. 프롬프트:
 
 - [worker.md](worker.md) 절대 경로 (이 절차를 따르라고 지시)
 - 묶음의 세션 디렉터리 절대 경로 목록 (`<out>/sessions/<id8>/`)
@@ -197,7 +197,7 @@ disable-model-invocation: true
   - 기간: <since> ~ <until>
   - 세션: <N>개 / 프로젝트 <P>개
   - 프로젝트별: <프로젝트> <n>, ...
-  - 서브에이전트: <M>개
+  - 서브에이전트: <M>개 (<모델>)
   - 반복 짧은 발언: "<발언>" <n>개 세션, ...
 
 ** 세션 목록
