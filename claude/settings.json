@@ -50,6 +50,28 @@
             "command": "cd ~/.claude/hooks && python3 -X utf8 path_guard.py"
           }
         ]
+      },
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd ~/.claude/hooks && python3 -X utf8 emacs_buffer_sync.py pre",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd ~/.claude/hooks && python3 -X utf8 emacs_buffer_sync.py post",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "Stop": [
