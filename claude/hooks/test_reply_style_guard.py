@@ -44,6 +44,16 @@ class Blocks(unittest.TestCase):
         result = check("The Excel tab search box is done and committed as a single change.")
         self.assertIn("not in Korean", result["reason"])
 
+    def test_two_polite_sentences(self):
+        result = check("Q13-Q16 모두 추천대로 확정했습니다. 질문할 결정은 더 없습니다.")
+        self.assertIn("polite sentence endings", result["reason"])
+        self.assertIn("확정했습니다.", result["reason"])
+
+    def test_casual_polite_sentences(self):
+        for reply in ("아직 배포할 상태는 아니에요. 테스트가 남았어요.", "수정해요. 확인하세요!\n결과는 성공이에요"):
+            with self.subTest(reply=reply):
+                self.assertIn("polite sentence endings", check(reply)["reason"])
+
 
 class Allows(unittest.TestCase):
     def test_clean_korean_reply(self):
@@ -63,6 +73,18 @@ class Allows(unittest.TestCase):
     def test_short_english_and_unix_like_text(self):
         self.assertIsNone(check("OK, done."))
         self.assertIsNone(check(KOREAN + "and/or, s/a/b/, ~/x/y, ./a/b"))
+
+    def test_single_polite_sentence(self):
+        self.assertIsNone(check("사용자 요청: 테스트를 추가합니다.\n- 추가 완료"))
+
+    def test_polite_sentences_in_code(self):
+        self.assertIsNone(check(KOREAN + "`저장합니다.` 대신\n```\n삭제했습니다.\n완료했어요.\n```\n"))
+
+    def test_noun_form_ending_in_yo(self):
+        self.assertIsNone(check("추가 확인 필요.\n- 순서가 중요\n- 결과 요약:"))
+
+    def test_polite_sentences_in_quote_block(self):
+        self.assertIsNone(check("S1\n> 오늘은 테스트를 추가했습니다.\n>   결과는 좋았습니다.\n\n연결이 끊김 -> 수정안"))
 
     def test_second_stop_and_missing_message(self):
         self.assertIsNone(check(KOREAN + "\u2192", active=True))

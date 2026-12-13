@@ -1,6 +1,6 @@
 """Claude Code Stop hook that sends a reply back for rewriting when it breaks the CLAUDE.md notation rules.
 
-The rules (ASCII symbols only, Korean replies, Windows code locations that Emacs gF can open) are
+The rules (ASCII symbols only, Korean replies in noun form, Windows code locations that Emacs gF can open) are
 broken often even right after they are written down, so a machine check replaces the reminder.
 
 Usage (settings.json hooks):
@@ -31,6 +31,12 @@ LATIN_LETTER = re.compile(r"[A-Za-z]")
 # Short replies such as "OK" or a commit hash need no Korean.
 MIN_LATIN_LETTERS_FOR_LANGUAGE_CHECK = 40
 MAX_EXAMPLES = 3
+# Polite sentence endings; replies end sentences in noun form instead.
+POLITE_ENDING = re.compile(r"\S*(?:니다|[해에예어아세]요)(?:[.!?:]|$)", re.MULTILINE)
+# One polite sentence may be a quote; two or more mean the reply itself slipped.
+MIN_POLITE_ENDINGS_TO_BLOCK = 2
+# Quoted text (blog drafts, the user's words) keeps its own style.
+QUOTE_LINE = re.compile(r"^[ \t]*>.*$", re.MULTILINE)
 
 
 def violations(reply):
@@ -50,6 +56,11 @@ def violations(reply):
 
     if not HANGUL.search(prose) and len(LATIN_LETTER.findall(prose)) >= MIN_LATIN_LETTERS_FOR_LANGUAGE_CHECK:
         found.append("reply is not in Korean")
+
+    polite = POLITE_ENDING.findall(QUOTE_LINE.sub("", prose))
+    if len(polite) >= MIN_POLITE_ENDINGS_TO_BLOCK:
+        examples = ", ".join(f'"{s}"' for s in polite[:MAX_EXAMPLES])
+        found.append(f"polite sentence endings ({len(polite)}): {examples}; end sentences in noun form")
     return found
 
 
