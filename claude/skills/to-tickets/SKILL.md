@@ -80,7 +80,7 @@ disable-model-invocation: true
 
 승인된 티켓을 티켓당 한 파일로 `docs/specs/<feature-slug>/tickets/<NN>-<slug>.org`에 쓴다(소스 spec과 같은 feature 폴더에 co-locate; spec이 없는 소스면 `docs/tickets/<feature-slug>/`로 폴백). 외부 모드면 이 경로를 `~/project-docs/<정규화 경로>/` 아래에 그대로 쓴다 - `[[file:../spec.org]]` 상대 링크는 미러 트리 안에서 그대로 유효하므로 재작성하지 않는다. 의존성 순서(블로커 먼저)로 `01`부터 번호를 매긴다. 각 파일의 "Blocked by"에 의존하는 번호/제목을 나열한다. 아래 티켓당 파일 템플릿을 쓴다: 티켓 하나당 파일 하나, 절대 하나로 합친 파일 금지.
 
-**프론티어(frontier)**를 표시한다: 블로커 없는 티켓 = 다운스트림 에이전트가 먼저 집을 티켓. 순수 선형 체인이면 위에서 아래로. 블로커는 status가 `done` 또는 `ready-for-human`이면 해제된 것으로 본다. (to-tickets는 여기서 멈춘다 - 구현은 픽업 에이전트 몫)
+**프론티어(frontier)**를 표시한다: 블로커 없는 티켓 = 다운스트림 에이전트가 먼저 집을 티켓. 순수 선형 체인이면 위에서 아래로. 블로커는 status가 `done` 또는 `ready-for-human`이면 해제된 것으로 본다. (to-tickets는 여기서 멈춘다 - 구현은 픽업 에이전트 몫. 티켓 하나는 `/implement`, 묶음 전체를 순서대로는 `/implement-tickets`)
 
 소스가 spec이면 발행 후 그 spec의 `:STATUS:`를 `ticketed`로 바꾼다(spec 어휘 정본은 [to-spec](../to-spec/SKILL.md)의 "spec status"). 발행 후 to-tickets는 멈춘다 - 구현은 시작하지 않는다. 파일은 6단계 포매팅 뒤 커밋하고, 발행한 티켓 목록을 8단계 형식으로 보고한다.
 

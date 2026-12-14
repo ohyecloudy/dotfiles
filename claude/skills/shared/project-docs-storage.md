@@ -1,6 +1,6 @@
 # 프로젝트 문서 저장 위치 판정 (정본)
 
-`domain-modeling`, `to-spec`, `to-tickets`, `poc`가 공유하는 저장 위치 규칙. 이 스킬들이 만드는 산출물(`CONTEXT.org`/`CONTEXT-MAP.org`, `docs/adr/`, `docs/specs/`, `docs/tickets/`, `docs/pocs/`)이 서로 링크로 엮이므로, 판정은 **하나로 통일**돼야 상대 링크와 glossary 읽기가 같은 트리 안에서 유효하다. "저장소 텍스트의 문서 참조" 절은 `tdd`·`implement`·`commit-message`도 따른다.
+`domain-modeling`, `to-spec`, `to-tickets`, `poc`가 공유하는 저장 위치 규칙. 이 스킬들이 만드는 산출물(`CONTEXT.org`/`CONTEXT-MAP.org`, `docs/adr/`, `docs/specs/`, `docs/tickets/`, `docs/pocs/`)이 서로 링크로 엮이므로, 판정은 **하나로 통일**돼야 상대 링크와 glossary 읽기가 같은 트리 안에서 유효하다. "저장소 텍스트의 문서 참조" 절은 `tdd`·`implement`·`commit-message`도 따른다. `implement-tickets`는 티켓 파일에 구현 합의를 쓸 때 판정과 "커밋" 절을 따른다.
 
 공용 저장소를 오염시키지 않도록 **기본값은 외부(`~`)**.
 
