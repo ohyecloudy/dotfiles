@@ -1,4 +1,4 @@
-"""Pin the quotes.py rules the learn skill depends on: page text, fragment encoding, org quote parsing.
+"""Pin the quotes.py rules the learn skill depends on: page text, section links, org quote parsing.
 
 Run: python -I -X utf8 -m unittest test_quotes   (from this directory)
 """
@@ -25,25 +25,48 @@ class ExtractTextTest(unittest.TestCase):
                          "- here: https://a.org/docs/#x\n")
         self.assertEqual(quotes.extract_text(source, False), "See here.\n")
 
+    def test_canonical_link_is_read(self):
+        source = '<head><link rel="canonical" href="/p?lang=en"></head><p>x</p>'
+        self.assertEqual(quotes.extract(source, True, "https://a.org/en-us/p")[1], "https://a.org/p?lang=en")
+
     def test_section_id_becomes_heading_anchor(self):
         source = '<section id="sec-1"><h3>Title</h3></section>'
         self.assertEqual(quotes.extract_text(source, True), "### Title {#sec-1}\n")
 
 
-class MakeLinkTest(unittest.TestCase):
-    def test_short_quote_goes_whole_with_dash_and_comma_encoded(self):
-        self.assertEqual(quotes.make_link("https://a.org/p", "org-roam, a tool"),
-                         "https://a.org/p#:~:text=org%2Droam%2C%20a%20tool")
+def _write_page(cache_dir, url, marked, plain):
+    stem = quotes._cache_path(cache_dir, url)
+    with open(stem + ".txt", "w", encoding="utf-8") as f:
+        f.write(marked)
+    with open(stem + ".plain.txt", "w", encoding="utf-8") as f:
+        f.write(plain)
 
-    def test_long_quote_uses_start_and_end_after_anchor(self):
-        link = quotes.make_link("https://a.org/p#sec", "one two three four five six seven eight nine")
-        self.assertEqual(link, "https://a.org/p#sec:~:text=one%20two%20three%20four,six%20seven%20eight%20nine")
-        self.assertEqual(quotes.parse_fragment(link), ["one two three four", "six seven eight nine"])
+
+class PageLinkTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+        _write_page(self.dir, "https://a.org/en-us/p",
+                    "source: https://a.org/en-us/p\ncanonical: https://a.org/p?lang=en\n\n"
+                    "# Title\nIntro text.\n## Help Line {#helpline}\nAn extra panel shows hotkeys.\n\n"
+                    "=== links ===\n- An extra panel shows hotkeys: https://a.org/x\n", "plain\n")
+
+    def test_uses_canonical_url_and_nearest_heading_anchor(self):
+        self.assertEqual(quotes.page_link("https://a.org/en-us/p", "An extra panel shows hotkeys.", self.dir),
+                         "https://a.org/p?lang=en#helpline")
+
+    def test_given_anchor_wins(self):
+        self.assertEqual(quotes.page_link("https://a.org/en-us/p#top", "Intro text.", self.dir),
+                         "https://a.org/p?lang=en#top")
+
+    def test_quote_before_any_anchor_gets_page_only(self):
+        self.assertEqual(quotes.page_link("https://a.org/en-us/p", "Intro text.", self.dir), "https://a.org/p?lang=en")
 
 
 class DownloadUrlTest(unittest.TestCase):
     def test_github_blob_becomes_raw_and_others_lose_fragment(self):
-        self.assertEqual(quotes.download_url("https://github.com/org-roam/org-roam/blob/main/README.md#:~:text=a"),
+        self.assertEqual(quotes.download_url("https://github.com/org-roam/org-roam/blob/main/README.md#intro"),
                          "https://raw.githubusercontent.com/org-roam/org-roam/main/README.md")
         self.assertEqual(quotes.download_url("https://a.org/p#x"), "https://a.org/p")
 
@@ -53,39 +76,22 @@ class CheckTest(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = tmp.name
-        url = "https://a.org/p"
-        stem = quotes._cache_path(self.dir, url)
-        with open(stem + ".txt", "w", encoding="utf-8") as f:
-            f.write("source\n")
-        with open(stem + ".plain.txt", "w", encoding="utf-8") as f:
-            f.write("Intro\nNodes are the  basic unit of org-roam.\n")
-        self.ok_link = quotes.make_link(url, "Nodes are the basic unit of org-roam.")
-
-    def _org(self, body):
-        path = os.path.join(self.dir, "t.org")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(body)
-        return path
+        _write_page(self.dir, "https://a.org/p", "source\n", "Intro\nNodes are the  basic unit of org-roam.\n")
 
     def test_statuses(self):
         org = ("* a\n  #+begin_quote\n  Nodes are the basic unit of org-roam.\n  #+end_quote\n"
-               "  - 출처: [[%s][a > p]]\n"
+               "  - 출처: [[https://a.org/p#nodes][a > p]]\n"
                "  #+begin_quote\n  Nodes are the basic unit of Roam.\n  #+end_quote\n"
-               "  - 출처: [[%s][a > p]]\n"
+               "  - 출처: [[https://a.org/p][a > p]]\n"
                "  #+begin_quote\n  JS page\n  #+end_quote\n  - 출처: [[https://b.org/x][b]] (재대조 불가)\n"
-               "  #+begin_quote\n  orphan\n  #+end_quote\n\n  text\n"
-               % (self.ok_link, quotes.make_link("https://a.org/p", "Nodes are the basic unit of Roam.")))
+               "  #+begin_quote\n  orphan\n  #+end_quote\n\n  text\n")
         statuses = [quotes._check_one(q, s, self.dir) for _, q, s in quotes.parse_org_quotes(org)]
         self.assertEqual(statuses, ["OK", "MISSING_IN_PAGE", "SKIP", "NO_SOURCE"])
 
-    def test_fragment_must_come_from_quote(self):
-        source = "- 출처: [[https://a.org/p#:~:text=other%20words][a]]"
-        self.assertEqual(quotes._check_one("Nodes are the basic unit of org-roam.", source, self.dir),
-                         "FRAGMENT_NOT_IN_QUOTE")
-
     def test_check_exit_code(self):
-        path = self._org("#+begin_quote\nNodes are the basic unit of org-roam.\n#+end_quote\n- 출처: [[%s][p]]\n"
-                         % self.ok_link)
+        path = os.path.join(self.dir, "t.org")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("#+begin_quote\nNodes are the basic unit of org-roam.\n#+end_quote\n- 출처: [[https://a.org/p][p]]\n")
         self.assertEqual(quotes.check(path, self.dir), 0)
 
 

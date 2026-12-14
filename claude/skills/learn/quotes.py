@@ -1,13 +1,16 @@
 """Keep the learn skill's quotes verbatim and its source links jumpable.
 
-The model must quote official pages character for character: a text fragment link (#:~:text=) only
-highlights when its words match the page exactly. This script gives the model the page text to copy
-from, builds the fragment link, and re-checks every quote in a learning org file against its page.
+The model must quote official pages character for character, and each source link must open the
+section that holds the quote. This script gives the model the page text to copy from, builds the
+section link, and re-checks every quote in a learning org file against its page.
 
 Usage:
-  python -I -X utf8 quotes.py fetch <url> --cache <dir>     page text path on stdout
-  python -I -X utf8 quotes.py link <url> <quote>            url with text fragment on stdout
-  python -I -X utf8 quotes.py check <file.org> --cache <dir> one line per quote, exit 2 if any fails
+  python -I -X utf8 quotes.py fetch <url> --cache <dir>           page text path on stdout
+  python -I -X utf8 quotes.py link <url> <quote> --cache <dir>    section url on stdout
+  python -I -X utf8 quotes.py check <file.org> --cache <dir>      one line per quote, exit 2 if any fails
+
+link uses the page's canonical url and the anchor of the heading above the quote (unless <url>
+already has one). No text fragment (#:~:text=): sites like dev.epicgames.com don't honor it reliably.
 
 Exit codes: 0 ok, 1 usage or I/O error, 2 at least one quote failed the check.
 """
@@ -24,9 +27,6 @@ import urllib.request
 
 USER_AGENT = "Mozilla/5.0 (compatible; learn-skill)"
 TIMEOUT_SECONDS = 30
-# Quotes up to this many words go into the fragment whole; longer ones use textStart,textEnd.
-WHOLE_QUOTE_MAX_WORDS = 8
-EDGE_WORDS = 4
 SKIP_MARK = "재대조 불가"
 LINKS_HEADER = "=== links ==="
 
@@ -50,6 +50,7 @@ class _TextExtractor(html.parser.HTMLParser):
         super().__init__(convert_charrefs=True)
         self.markers = markers
         self.base_url = base_url
+        self.canonical = None
         self.links = []  # (text, absolute url)
         self.link_href = None
         self.link_text = []
@@ -83,6 +84,8 @@ class _TextExtractor(html.parser.HTMLParser):
         if tag == "a" and attr.get("href") and not attr["href"].startswith(("javascript:", "mailto:")):
             self.link_href = urllib.parse.urljoin(self.base_url, attr["href"])
             self.link_text = []
+        if tag == "link" and "canonical" in (attr.get("rel") or "").split() and attr.get("href"):
+            self.canonical = urllib.parse.urljoin(self.base_url, attr["href"])
         if tag in VOID_TAGS:
             if tag == "br" and not self.drop_depth:
                 self._flush()
@@ -139,43 +142,68 @@ class _TextExtractor(html.parser.HTMLParser):
         self._flush()
 
 
-def extract_text(source, markers, base_url=""):
+def extract(source, markers, base_url=""):
+    """Return (text, canonical url or None)."""
     parser = _TextExtractor(markers, base_url)
     parser.feed(source)
     parser.close()
     text = "\n".join(parser.lines) + "\n"
     if markers and parser.links:
         text += "\n" + LINKS_HEADER + "\n" + "".join("- %s: %s\n" % link for link in parser.links)
-    return text
+    return text, parser.canonical
+
+
+def extract_text(source, markers, base_url=""):
+    return extract(source, markers, base_url)[0]
 
 
 def normalize(text):
     return WHITESPACE.sub(" ", text.replace(" ", " ")).strip()
 
 
-def _encode_term(term):
-    # '-', ',' and '&' are fragment syntax; quote(safe="") leaves '-' alone, so encode it by hand.
-    return urllib.parse.quote(term, safe="").replace("-", "%2D")
+HEADING_ANCHOR = re.compile(r"^#+ .* \{#([^}]+)\}$")
+SOURCE_HEADER = re.compile(r"^(source|canonical): (.+)$")
+ANCHOR_PROBE_WORDS = 6
 
 
-def fragment_terms(quote):
-    words = normalize(quote).split(" ")
-    if len(words) <= WHOLE_QUOTE_MAX_WORDS:
-        return [" ".join(words)]
-    return [" ".join(words[:EDGE_WORDS]), " ".join(words[-EDGE_WORDS:])]
+def read_marked(marked_path):
+    """Return (header dict, body lines before the links list) of a fetch result file."""
+    with open(marked_path, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    header = {}
+    while lines and SOURCE_HEADER.match(lines[0]):
+        key, value = SOURCE_HEADER.match(lines.pop(0)).groups()
+        header[key] = value
+    if LINKS_HEADER in lines:
+        lines = lines[:lines.index(LINKS_HEADER)]
+    return header, lines
 
 
-def make_link(url, quote):
-    fragment = ":~:text=" + ",".join(_encode_term(t) for t in fragment_terms(quote))
-    base, sep, anchor = url.partition("#")
-    return base + "#" + (anchor if sep else "") + fragment
+def find_anchor(lines, quote):
+    """Anchor of the nearest heading above the line where the quote starts, or None."""
+    probe = " ".join(normalize(quote).split(" ")[:ANCHOR_PROBE_WORDS])
+    anchor = None
+    for line in lines:
+        heading = HEADING_ANCHOR.match(line)
+        if heading:
+            anchor = heading.group(1)
+        elif probe in normalize(line):
+            return anchor
+    return None
 
 
-def parse_fragment(link):
-    _, _, fragment = link.partition(":~:text=")
-    if not fragment:
-        return []
-    return [urllib.parse.unquote(t) for t in fragment.split("&")[0].split(",")]
+def page_link(url, quote, cache_dir):
+    """The page's canonical url plus the anchor of the section holding the quote.
+
+    Some sites (dev.epicgames.com) rewrite a non-canonical url in the browser on load, which can
+    drop the fragment, so the canonical form is the one that reliably lands on the section.
+    """
+    marked, _ = fetch(url, cache_dir)
+    header, lines = read_marked(marked)
+    base, sep, given_anchor = url.partition("#")
+    page = header.get("canonical") or base
+    anchor = given_anchor if sep else find_anchor(lines, quote)
+    return page + ("#" + anchor if anchor else "")
 
 
 def _cache_path(cache_dir, url):
@@ -216,11 +244,16 @@ def fetch(url, cache_dir):
         content_type = response.headers.get_content_type()
         final_url = response.geturl()
         body = response.read().decode(charset, errors="replace")
+    canonical = None
     if "html" in content_type:
-        marked_text, plain_text = extract_text(body, True, final_url), extract_text(body, False)
+        marked_text, canonical = extract(body, True, final_url)
+        plain_text = extract_text(body, False)
     else:
         marked_text = plain_text = body
-    header = "source: %s\n\n" % url.partition("#")[0]
+    header = "source: %s\n" % url.partition("#")[0]
+    if canonical:
+        header += "canonical: %s\n" % canonical
+    header += "\n"
     with open(marked, "w", encoding="utf-8", newline="\n") as f:
         f.write(header + marked_text)
     with open(plain, "w", encoding="utf-8", newline="\n") as f:
@@ -263,15 +296,8 @@ def _check_one(quote, source, cache_dir):
     link_match = SOURCE_LINE.search(source)
     if not link_match:
         return "NO_SOURCE"
-    link = link_match.group(1)
-    terms = parse_fragment(link)
-    if not terms:
-        return "NO_FRAGMENT"
-    lowered = quote.lower()
-    if any(normalize(t).lower() not in lowered for t in terms):
-        return "FRAGMENT_NOT_IN_QUOTE"
     try:
-        _, plain = fetch(link, cache_dir)
+        _, plain = fetch(link_match.group(1), cache_dir)
     except (OSError, urllib.error.URLError) as e:
         return "FETCH_FAILED (%s)" % e
     with open(plain, encoding="utf-8") as f:
@@ -297,8 +323,12 @@ def main(argv):
             return 1
         print(marked)
         return 0
-    if len(args) == 3 and args[0] == "link":
-        print(make_link(args[1], args[2]))
+    if len(args) == 3 and args[0] == "link" and cache_dir:
+        try:
+            print(page_link(args[1], args[2], cache_dir))
+        except (OSError, urllib.error.URLError) as e:
+            print("quotes: fetch failed: %s: %s" % (args[1], e), file=sys.stderr)
+            return 1
         return 0
     if len(args) == 2 and args[0] == "check" and cache_dir:
         try:
