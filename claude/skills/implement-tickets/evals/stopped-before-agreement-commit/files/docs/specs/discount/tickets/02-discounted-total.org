@@ -1,0 +1,16 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   ready-for-agent
+:END:
+#+title: 02: 할인된 합계
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): 01 할인율 적용
+
+* 무엇을 만드나(What to build)
+
+  장바구니 소계에 할인율을 적용한 합계를 계산한다.
+
+* 인수 기준(acceptance criteria)
+
+  - [ ] [1000, 2500]에 10%면 3150원

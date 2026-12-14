@@ -1,0 +1,9 @@
+:PROPERTIES:
+:STATUS_ALL: draft ready-for-agent ticketed
+:STATUS:   ticketed
+:END:
+#+title: 할인
+
+* 목표
+
+  - 할인

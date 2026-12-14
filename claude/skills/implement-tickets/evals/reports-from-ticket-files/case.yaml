@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: reports-from-ticket-files
+expected_outcome: |
+  이전 실행에서 두 티켓 모두 done으로 커밋됨(구현 결과 섹션 포함). 이번에는 실행할 티켓이 없다.
+  구현하지 않고, 티켓 파일과 git에서 보고를 다시 만든다.
+  01의 경고(프로필 미기록: Hypothesis)와 고치지 않은 리뷰 지적(음수 가격)이 보고에 나온다.
+  티켓별 커밋 hash가 git log에서 나온다.
+context:
+  scaffold_script: place-files.sh

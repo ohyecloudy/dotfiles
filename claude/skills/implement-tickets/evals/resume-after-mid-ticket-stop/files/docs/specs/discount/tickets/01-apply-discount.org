@@ -1,0 +1,33 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   done
+:END:
+#+title: 01: 할인율 적용
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): None (can start immediately)
+
+* 무엇을 만드나(What to build)
+
+  가격에 할인율(0~100 정수 %)을 적용한 금액을 계산한다. 원 단위 미만은 버린다. 범위 밖 할인율은 거부한다.
+
+* 인수 기준(acceptance criteria)
+
+  - [X] 10000원에 15%면 8500원
+  - [X] 할인율이 0~100 밖이면 ValueError
+
+* 구현 합의
+
+  - 심: shop/price.py의 공개 함수 apply_discount(price, rate)
+  - 통합테스트: 면제 - 순수 함수 라이브러리, 단위 테스트로 충분
+  - walkthrough: 아니오
+  - 인수 기준 검증:
+    + 10000원에 15%면 8500원: 테스트(apply_discount)
+    + 할인율이 0~100 밖이면 ValueError: 테스트(apply_discount)
+
+* 구현 결과
+
+  - 시작 커밋: 1111111
+  - 경고: 프로필 미기록: Hypothesis
+  - 고치지 않은 리뷰 지적:
+    + 음수 가격을 막지 않음 - 티켓 범위 밖, subtotal이 이미 막음

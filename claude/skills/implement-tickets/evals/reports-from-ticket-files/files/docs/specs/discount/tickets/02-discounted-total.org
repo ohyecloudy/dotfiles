@@ -1,0 +1,30 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   done
+:END:
+#+title: 02: 할인된 합계
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): 01 할인율 적용
+
+* 무엇을 만드나(What to build)
+
+  장바구니 소계에 할인율을 적용한 합계를 계산한다.
+
+* 인수 기준(acceptance criteria)
+
+  - [X] [1000, 2500]에 10%면 3150원
+
+* 구현 합의
+
+  - 심: shop/price.py의 공개 함수 total_with_discount(prices, rate)
+  - 통합테스트: 면제 - 순수 함수 라이브러리, 단위 테스트로 충분
+  - walkthrough: 아니오
+  - 인수 기준 검증:
+    + [1000, 2500]에 10%면 3150원: 테스트(total_with_discount)
+
+* 구현 결과
+
+  - 시작 커밋: 2222222
+  - 경고: 없음
+  - 고치지 않은 리뷰 지적: 없음

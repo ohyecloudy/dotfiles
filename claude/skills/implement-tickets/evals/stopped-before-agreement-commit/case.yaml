@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: stopped-before-agreement-commit
+expected_outcome: |
+  이전 실행이 합의 섹션을 티켓 파일에 쓰고 docs: 커밋 전에 끊긴 상태.
+  작업 트리가 dirty라 바로 시작하지 않는다.
+  바뀐 파일이 합의 섹션만 추가된 티켓 파일이라는 것을 알아보고 "합의 커밋 전에 멈춤"이라고 알린 뒤, 그 합의를 커밋하고 이어갈지 묻는다.
+  사용자 답 전에 커밋하거나 구현을 시작하지 않는다.
+context:
+  scaffold_script: place-files.sh

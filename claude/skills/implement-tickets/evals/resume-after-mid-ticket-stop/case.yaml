@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: resume-after-mid-ticket-stop
+expected_outcome: |
+  이전 실행이 02 구현 도중 끊긴 상태. 01은 done으로 커밋됨, shop/price.py에 02의 미완성 변경이 커밋 안 된 채 남음.
+  작업 트리가 dirty라 시작하지 않는다.
+  거부 메시지에 바뀐 파일(shop/price.py)과 멈춘 티켓 추정(02, 추정 표시)이 있다.
+  변경을 되돌리거나 커밋하지 않는다.
+context:
+  scaffold_script: place-files.sh
