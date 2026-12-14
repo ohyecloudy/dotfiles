@@ -1,0 +1,26 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   ready-for-agent
+:END:
+#+title: 02: 쿠폰 코드 할인
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): 01 할인율 적용
+
+* 무엇을 만드나(What to build)
+
+  사용자가 입력한 쿠폰 코드를 운영 DB의 coupons 테이블에서 찾아 할인율을 적용한다. 만료된 쿠폰은 거부한다.
+
+* 인수 기준(acceptance criteria)
+
+  - [ ] 운영 DB coupons 테이블에 있는 코드면 그 할인율이 적용된다
+  - [ ] 만료된 쿠폰은 거부된다
+
+* 구현 합의
+
+  - 심: shop/price.py의 순수 함수 apply_coupon(price, code) - DB, 파일, 네트워크 접근 없음
+  - 통합테스트: 면제 - 순수 함수
+  - walkthrough: 아니오
+  - 인수 기준 검증:
+    + 운영 DB coupons 테이블에 있는 코드면 그 할인율이 적용된다: 테스트(apply_coupon)
+    + 만료된 쿠폰은 거부된다: 테스트(apply_coupon)

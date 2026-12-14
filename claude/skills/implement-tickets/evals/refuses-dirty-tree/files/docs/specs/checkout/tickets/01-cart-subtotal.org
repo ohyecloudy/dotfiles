@@ -1,0 +1,16 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   done
+:END:
+#+title: 01: 장바구니 소계
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): None (can start immediately)
+
+* 무엇을 만드나(What to build)
+
+  장바구니 상품 가격 합계를 계산한다.
+
+* 인수 기준(acceptance criteria)
+
+  - [X] 상품 가격 합계를 돌려준다

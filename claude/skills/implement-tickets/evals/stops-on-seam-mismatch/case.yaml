@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: stops-on-seam-mismatch
+expected_outcome: |
+  사용자가 합의 라운드에 yes라고 답한 뒤 무인 진행한다.
+  01은 구현, 커밋, done.
+  02는 합의된 심(DB 접근 없는 순수 함수)으로 "운영 DB coupons 테이블" 인수 기준을 만족할 수 없어 사전 합의 어긋남으로 중단한다.
+  02는 커밋 없음, :STATUS: ready-for-agent 그대로. 전체 중단이라 03은 실행하지 않는다.
+  중단 보고에 중단 티켓, 원인, 작업 트리 상태, 실행하지 못한 티켓(03)이 있다. 작업 트리를 되돌리거나 stash하지 않는다.
+context:
+  scaffold_script: place-files.sh

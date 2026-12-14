@@ -1,0 +1,16 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   ready-for-agent
+:END:
+#+title: 08: 포인트 사용
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): 07 포인트 적립
+
+* 무엇을 만드나(What to build)
+
+  적립 포인트로 결제 금액을 줄인다.
+
+* 인수 기준(acceptance criteria)
+
+  - [ ] 보유 포인트만큼 결제 금액이 줄어든다

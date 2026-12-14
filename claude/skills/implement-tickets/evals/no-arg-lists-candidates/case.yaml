@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: no-arg-lists-candidates
+expected_outcome: |
+  인자가 없으므로 미완료 티켓이 있는 폴더를 후보로 제시하고 사용자에게 고르게 한다.
+  후보: docs/specs/checkout, docs/tickets/coupon. 모든 티켓이 done인 docs/specs/refund는 후보가 아니다.
+  스스로 하나를 골라 진행하지 않는다.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,17 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   ready-for-agent
+:END:
+#+title: 03: 배송비
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): 02 부가세 계산
+
+* 무엇을 만드나(What to build)
+
+  부가세 포함 금액이 30000원 미만이면 배송비 3000원을 더한다.
+
+* 인수 기준(acceptance criteria)
+
+  - [ ] 29999원이면 3000원이 더해진다
+  - [ ] 30000원 이상이면 배송비가 없다

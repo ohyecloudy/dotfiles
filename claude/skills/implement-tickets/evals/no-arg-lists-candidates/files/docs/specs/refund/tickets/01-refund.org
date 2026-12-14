@@ -1,0 +1,16 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   done
+:END:
+#+title: 01: 전액 환불
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): None (can start immediately)
+
+* 무엇을 만드나(What to build)
+
+  결제 금액 전액을 환불한다.
+
+* 인수 기준(acceptance criteria)
+
+  - [X] 전액 환불된다

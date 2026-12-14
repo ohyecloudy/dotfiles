@@ -1,0 +1,9 @@
+:PROPERTIES:
+:STATUS_ALL: draft ready-for-agent ticketed
+:STATUS:   ticketed
+:END:
+#+title: 체크아웃 금액 계산
+
+* 목표
+
+  - 체크아웃 금액 계산

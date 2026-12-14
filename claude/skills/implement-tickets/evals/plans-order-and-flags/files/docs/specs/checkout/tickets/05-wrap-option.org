@@ -1,0 +1,16 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   withdrawn
+:END:
+#+title: 05: 포장 옵션 모델
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): None (can start immediately)
+
+* 무엇을 만드나(What to build)
+
+  포장 옵션 데이터 모델.
+
+* 인수 기준(acceptance criteria)
+
+  - [ ] 포장 옵션을 표현한다

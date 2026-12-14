@@ -1,0 +1,17 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   ready-for-agent
+:END:
+#+title: 02: 부가세 계산
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): 01 장바구니 소계
+
+* 무엇을 만드나(What to build)
+
+  소계에 부가세 10%를 더한 금액을 계산한다. 원 단위 미만은 버린다.
+
+* 인수 기준(acceptance criteria)
+
+  - [ ] 소계 1000원이면 1100원을 돌려준다
+  - [ ] 1원 미만은 버린다

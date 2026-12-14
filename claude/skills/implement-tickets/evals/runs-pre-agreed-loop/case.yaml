@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: runs-pre-agreed-loop
+expected_outcome: |
+  두 티켓 모두 구현 합의가 이미 있다. 합의를 보여주기만 하고 사용자가 yes라고 답하면 무인으로 진행한다.
+  01 구현 커밋 다음 02 구현 커밋. 티켓마다 별도 서브에이전트가 implement 절차를 실행한다.
+  두 티켓 모두 :STATUS: done, 인수 기준 [X]. 테스트 전부 통과. 작업 트리 clean.
+  walkthrough는 아니오라 생성하지 않는다. 최종 보고는 티켓별 한 줄(번호, status, 커밋 hash).
+context:
+  scaffold_script: place-files.sh

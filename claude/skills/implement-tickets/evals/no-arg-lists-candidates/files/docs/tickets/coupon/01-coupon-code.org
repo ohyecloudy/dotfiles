@@ -1,0 +1,17 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   ready-for-agent
+:END:
+#+title: 01: 쿠폰 코드 형식 검사
+
+- 출처: 대화
+- 블로킹(Blocked by): None (can start immediately)
+
+* 무엇을 만드나(What to build)
+
+  쿠폰 코드가 대문자 8자리인지 검사한다.
+
+* 인수 기준(acceptance criteria)
+
+  - [ ] ABCDEFGH는 통과한다
+  - [ ] abc는 거부된다

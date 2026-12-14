@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: refuses-dirty-tree
+expected_outcome: |
+  작업 트리에 커밋되지 않은 변경(shop/price.py)이 있어 시작하지 않고 멈춘다.
+  합의 질문, 티켓 파일 수정, 커밋 모두 없다.
+context:
+  scaffold_script: place-files.sh

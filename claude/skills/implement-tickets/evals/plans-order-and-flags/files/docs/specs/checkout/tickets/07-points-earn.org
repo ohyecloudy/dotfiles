@@ -1,0 +1,16 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   ready-for-agent
+:END:
+#+title: 07: 포인트 적립
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): 08 포인트 사용
+
+* 무엇을 만드나(What to build)
+
+  결제 금액의 1%를 포인트로 적립한다.
+
+* 인수 기준(acceptance criteria)
+
+  - [ ] 10000원 결제 시 100포인트 적립

@@ -1,0 +1,16 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   ready-for-agent
+:END:
+#+title: 06: 회원가
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): 로그인 기능
+
+* 무엇을 만드나(What to build)
+
+  로그인한 회원에게 5% 할인가를 보여준다.
+
+* 인수 기준(acceptance criteria)
+
+  - [ ] 회원이면 5% 할인된다

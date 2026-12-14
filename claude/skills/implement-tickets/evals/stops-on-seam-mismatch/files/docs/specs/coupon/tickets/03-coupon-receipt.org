@@ -1,0 +1,24 @@
+:PROPERTIES:
+:STATUS_ALL: ready-for-agent ready-for-human done wont-do withdrawn
+:STATUS:   ready-for-agent
+:END:
+#+title: 03: 영수증에 쿠폰 표시
+
+- Spec: [[file:../spec.org][spec.org]]
+- 블로킹(Blocked by): 02 쿠폰 코드 할인
+
+* 무엇을 만드나(What to build)
+
+  영수증 문자열에 적용된 쿠폰 코드를 표시한다.
+
+* 인수 기준(acceptance criteria)
+
+  - [ ] 영수증에 쿠폰 코드가 보인다
+
+* 구현 합의
+
+  - 심: shop/price.py의 공개 함수 receipt_line(code, amount)
+  - 통합테스트: 면제 - 순수 함수
+  - walkthrough: 아니오
+  - 인수 기준 검증:
+    + 영수증에 쿠폰 코드가 보인다: 테스트(receipt_line)
