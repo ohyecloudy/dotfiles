@@ -49,12 +49,17 @@ class PageLinkTest(unittest.TestCase):
         self.dir = tmp.name
         _write_page(self.dir, "https://a.org/en-us/p",
                     "source: https://a.org/en-us/p\ncanonical: https://a.org/p?lang=en\n\n"
-                    "# Title\nIntro text.\n## Help Line {#helpline}\nAn extra panel shows hotkeys.\n\n"
+                    "# Title\nIntro text.\n## Help Line {#helpline}\nAn extra panel shows hotkeys.\n"
+                    "## Uses {#uses}\nUV layout\nMaterial organization\nModeling and deformation\n\n"
                     "=== links ===\n- An extra panel shows hotkeys: https://a.org/x\n", "plain\n")
 
     def test_uses_canonical_url_and_nearest_heading_anchor(self):
         self.assertEqual(quotes.page_link("https://a.org/en-us/p", "An extra panel shows hotkeys.", self.dir),
                          "https://a.org/p?lang=en#helpline")
+
+    def test_list_quote_spanning_lines_gets_anchor(self):
+        self.assertEqual(quotes.page_link("https://a.org/en-us/p", "UV layout Material organization Modeling and deformation",
+                                          self.dir), "https://a.org/p?lang=en#uses")
 
     def test_given_anchor_wins(self):
         self.assertEqual(quotes.page_link("https://a.org/en-us/p#top", "Intro text.", self.dir),

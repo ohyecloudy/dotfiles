@@ -183,11 +183,16 @@ def find_anchor(lines, quote):
     """Anchor of the nearest heading above the line where the quote starts, or None."""
     probe = " ".join(normalize(quote).split(" ")[:ANCHOR_PROBE_WORDS])
     anchor = None
-    for line in lines:
+    for i, line in enumerate(lines):
         heading = HEADING_ANCHOR.match(line)
         if heading:
             anchor = heading.group(1)
-        elif probe in normalize(line):
+            continue
+        text = normalize(line)
+        if probe in text:
+            return anchor
+        # A list quote starts with a short item line and continues on the following lines.
+        if text and probe.startswith(text + " ") and probe in normalize(" ".join(lines[i:i + ANCHOR_PROBE_WORDS])):
             return anchor
     return None
 
