@@ -58,9 +58,10 @@ Ecah element has the form '((:url MY_JIRA :api-url MY_JIRA_API :api-version :clo
     (format "%s/api/2/issue/%s" base-url issue-id)))
 
 (defun my/jira--remove-protocol (url)
+  "Return URL without protocol and trailing slash, matching auth-source machine names."
   (let* ((parsed (url-generic-parse-url url))
          (host (url-host parsed))
-         (path (url-filename parsed)))
+         (path (string-remove-suffix "/" (url-filename parsed))))
     (format "%s%s" host path)))
 
 (defun my/jira--auth (host)

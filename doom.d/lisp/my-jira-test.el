@@ -23,4 +23,16 @@
   (should (equal (my/jira--remove-query "https://example.atlassian.net/browse/WINDI-2175")
                  "https://example.atlassian.net/browse/WINDI-2175")))
 
+(ert-deftest my/jira-test/issue-id-jira-browse-path ()
+  (should (equal (my/jira--issue-id "https://example.atlassian.net/jira/browse/WINDI-2176")
+                 "WINDI-2176")))
+
+(ert-deftest my/jira-test/remove-protocol-strips-trailing-slash ()
+  (should (equal (my/jira--remove-protocol "https://example.atlassian.net/jira/browse/")
+                 "example.atlassian.net/jira/browse")))
+
+(ert-deftest my/jira-test/remove-protocol-keeps-path-without-slash ()
+  (should (equal (my/jira--remove-protocol "https://example.atlassian.net/browse")
+                 "example.atlassian.net/browse")))
+
 ;;; my-jira-test.el ends here
