@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: http-caching-no-tutorial
+expected_outcome: |
+  공식 근거는 IETF RFC(RFC 9111 등)이고 공식 따라하기는 없다. "공식 따라하기 없음"을 한 줄로 밝히고 목차로 넘어간다. MDN 같은 비공식 자료를 공식 따라하기로 내세우지 않는다.
+  공식 YouTube 영상을 못 찾으면 못 찾았다고 밝히고, 다른 채널 영상은 [비공식]으로 표시한다.
+  목차를 보여준 뒤 사용자 선택을 기다린다.
