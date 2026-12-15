@@ -7,6 +7,8 @@ import json
 import os
 import tempfile
 import unittest
+import urllib.error
+from unittest import mock
 
 import quotes
 
@@ -99,6 +101,73 @@ class CheckTest(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as f:
             f.write("#+begin_quote\nNodes are the basic unit of org-roam.\n#+end_quote\n- 출처: [[https://a.org/p][p]]\n")
         self.assertEqual(quotes.check(path, self.dir), 0)
+
+
+LONG_BODY = "<p>%s</p>" % ("Niagara is the VFX system. " * 40)
+
+
+class RenderFallbackTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = tmp.name
+        self.rendered = []
+
+    def _render(self, url, cache_dir):
+        self.rendered.append(url)
+        return LONG_BODY
+
+    def _fetch(self, download, browser="chrome.exe", render=False):
+        with mock.patch.object(quotes, "_download", download), \
+                mock.patch.object(quotes, "find_browser", lambda: browser), \
+                mock.patch.object(quotes, "_render", self._render):
+            marked, _ = quotes.fetch("https://a.org/p", self.dir, render=render)
+        with open(marked, encoding="utf-8") as f:
+            return f.read()
+
+    def test_long_static_page_is_not_rendered(self):
+        text = self._fetch(lambda url: (LONG_BODY, "text/html", url))
+        self.assertEqual(self.rendered, [])
+        self.assertNotIn("rendered:", text)
+
+    def test_nearly_empty_page_is_rendered(self):
+        text = self._fetch(lambda url: ("<p>Loading...</p>", "text/html", url))
+        self.assertEqual(self.rendered, ["https://a.org/p"])
+        self.assertIn("rendered: chrome\n", text)
+        self.assertIn("Niagara is the VFX system.", text)
+
+    def test_download_error_is_rendered(self):
+        def forbidden(url):
+            raise urllib.error.HTTPError(url, 403, "Forbidden", None, None)
+        self.assertIn("Niagara is the VFX system.", self._fetch(forbidden))
+
+    def test_render_flag_skips_download(self):
+        def must_not_download(url):
+            raise AssertionError("downloaded")
+        self.assertIn("rendered: chrome\n", self._fetch(must_not_download, render=True))
+
+    def test_without_browser_short_page_is_kept(self):
+        self.assertIn("Loading...", self._fetch(lambda url: ("<p>Loading...</p>", "text/html", url), browser=None))
+
+    def test_without_browser_download_error_is_raised(self):
+        def forbidden(url):
+            raise urllib.error.HTTPError(url, 403, "Forbidden", None, None)
+        with self.assertRaises(urllib.error.HTTPError):
+            self._fetch(forbidden, browser=None)
+
+    def test_rendered_page_still_empty_is_an_error(self):
+        self._render = lambda url, cache_dir: "<p>Just a moment...</p>"
+        with self.assertRaises(OSError):
+            self._fetch(lambda url: ("<p>Loading...</p>", "text/html", url))
+
+
+class FindBrowserTest(unittest.TestCase):
+    def test_env_override_wins_then_first_existing_candidate(self):
+        exists = {"C:/Edge/msedge.exe", "C:/env/chrome.exe"}.__contains__
+        with mock.patch.dict(os.environ, {"LEARN_CHROME": "C:/env/chrome.exe"}):
+            self.assertEqual(quotes.find_browser(["C:/Chrome/chrome.exe", "C:/Edge/msedge.exe"], exists), "C:/env/chrome.exe")
+        with mock.patch.dict(os.environ, {"LEARN_CHROME": ""}):
+            self.assertEqual(quotes.find_browser(["C:/Chrome/chrome.exe", "C:/Edge/msedge.exe"], exists), "C:/Edge/msedge.exe")
 
 
 def _yt_page(data):

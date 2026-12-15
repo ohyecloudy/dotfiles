@@ -5,7 +5,7 @@ section that holds the quote. This script gives the model the page text to copy 
 section link, and re-checks every quote in a learning org file against its page.
 
 Usage:
-  python -I -X utf8 quotes.py fetch <url> --cache <dir>           page text path on stdout
+  python -I -X utf8 quotes.py fetch <url> --cache <dir> [--render]  page text path on stdout
   python -I -X utf8 quotes.py link <url> <quote> --cache <dir>    section url on stdout
   python -I -X utf8 quotes.py check <file.org> --cache <dir>      one line per quote, exit 2 if any fails
   python -I -X utf8 quotes.py youtube <query> [--channel @handle]  'url | title | channel (@handle) | length' per video
@@ -22,7 +22,9 @@ import html.parser
 import json
 import os
 import re
+import shutil
 import ssl
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
@@ -165,7 +167,7 @@ def normalize(text):
 
 
 HEADING_ANCHOR = re.compile(r"^#+ .* \{#([^}]+)\}$")
-SOURCE_HEADER = re.compile(r"^(source|canonical): (.+)$")
+SOURCE_HEADER = re.compile(r"^(source|canonical|rendered): (.+)$")
 ANCHOR_PROBE_WORDS = 6
 
 
@@ -239,19 +241,88 @@ def download_url(url):
     return page_url
 
 
-def fetch(url, cache_dir):
-    """Return (marked text path, plain text path). Raises OSError/urllib.error.URLError on failure."""
+MIN_BODY_CHARS = 500
+RENDER_TIMEOUT_SECONDS = 90
+RENDER_SCRIPT_BUDGET_MS = 10000
+BROWSER_ENV = "LEARN_CHROME"
+BROWSER_CANDIDATES = [
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+]
+BROWSER_COMMANDS = ["google-chrome", "chromium", "chromium-browser", "chrome", "msedge"]
+
+
+def find_browser(candidates=None, exists=os.path.isfile):
+    """Path of a Chromium-based browser for headless rendering, or None. LEARN_CHROME overrides."""
+    override = os.environ.get(BROWSER_ENV)
+    if override:
+        return override
+    for path in BROWSER_CANDIDATES if candidates is None else candidates:
+        if exists(path):
+            return path
+    if candidates is None:
+        for command in BROWSER_COMMANDS:
+            path = shutil.which(command)
+            if path:
+                return path
+    return None
+
+
+def _download(url):
+    """Return (body, content type, final url)."""
+    request = urllib.request.Request(download_url(url), headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS, context=_ssl_context()) as response:
+        charset = response.headers.get_content_charset() or "utf-8"
+        return (response.read().decode(charset, errors="replace"),
+                response.headers.get_content_type(), response.geturl())
+
+
+def _render(url, cache_dir):
+    """DOM of the page after its scripts ran, from a headless browser. Raises OSError on failure."""
+    browser = find_browser()
+    if not browser:
+        raise OSError("no headless browser found (set %s)" % BROWSER_ENV)
+    command = [browser, "--headless=new", "--disable-gpu", "--no-first-run",
+               "--user-data-dir=" + os.path.join(cache_dir, "browser-profile"),
+               "--virtual-time-budget=%d" % RENDER_SCRIPT_BUDGET_MS, "--dump-dom", download_url(url)]
+    try:
+        result = subprocess.run(command, capture_output=True, timeout=RENDER_TIMEOUT_SECONDS, check=True)
+    except (subprocess.SubprocessError, OSError) as e:
+        raise OSError("headless render failed: %s" % e) from e
+    return result.stdout.decode("utf-8", errors="replace")
+
+
+def fetch(url, cache_dir, render=False):
+    """Return (marked text path, plain text path).
+
+    Pages that fail to download or come back nearly empty (drawn by JS) are rendered in a headless
+    browser when one is installed, so their text stays quotable and checkable. Raises
+    OSError/urllib.error.URLError on failure.
+    """
     stem = _cache_path(cache_dir, url)
     marked, plain = stem + ".txt", stem + ".plain.txt"
     if os.path.exists(marked) and os.path.exists(plain):
         return marked, plain
     os.makedirs(cache_dir, exist_ok=True)
-    request = urllib.request.Request(download_url(url), headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS, context=_ssl_context()) as response:
-        charset = response.headers.get_content_charset() or "utf-8"
-        content_type = response.headers.get_content_type()
-        final_url = response.geturl()
-        body = response.read().decode(charset, errors="replace")
+    rendered = render
+    if not render:
+        try:
+            body, content_type, final_url = _download(url)
+            rendered = "html" in content_type and len(normalize(extract_text(body, False))) < MIN_BODY_CHARS
+        except (OSError, urllib.error.URLError):
+            rendered = True
+            if not find_browser():
+                raise
+        if rendered and not find_browser():
+            rendered = False
+    if rendered:
+        body, content_type, final_url = _render(url, cache_dir), "text/html", url
+        if len(normalize(extract_text(body, False))) < MIN_BODY_CHARS:
+            raise OSError("page body nearly empty even after headless render (bot check or login page?)")
     canonical = None
     if "html" in content_type:
         marked_text, canonical = extract(body, True, final_url)
@@ -261,6 +332,8 @@ def fetch(url, cache_dir):
     header = "source: %s\n" % url.partition("#")[0]
     if canonical:
         header += "canonical: %s\n" % canonical
+    if rendered:
+        header += "rendered: chrome\n"
     header += "\n"
     with open(marked, "w", encoding="utf-8", newline="\n") as f:
         f.write(header + marked_text)
@@ -386,9 +459,11 @@ def _option(argv, name):
 
 def main(argv):
     args, cache_dir = _option(argv[1:], "--cache")
+    render = "--render" in args
+    args = [a for a in args if a != "--render"]
     if len(args) == 2 and args[0] == "fetch" and cache_dir:
         try:
-            marked, _ = fetch(args[1], cache_dir)
+            marked, _ = fetch(args[1], cache_dir, render)
         except (OSError, urllib.error.URLError) as e:
             print("quotes: fetch failed: %s: %s" % (args[1], e), file=sys.stderr)
             return 1
