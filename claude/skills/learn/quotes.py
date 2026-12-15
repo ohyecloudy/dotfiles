@@ -185,21 +185,31 @@ def read_marked(marked_path):
 
 
 def find_anchor(lines, quote):
-    """Anchor of the nearest heading above the line where the quote starts, or None."""
-    probe = " ".join(normalize(quote).split(" ")[:ANCHOR_PROBE_WORDS])
+    """Anchor of the nearest heading above the line where the quote starts, or None.
+
+    Lines where the quote's first words appear are candidates; the first one from which the whole
+    quote continues wins, since other sentences on the page can open with the same words.
+    """
+    quote_text = normalize(quote)
+    words = quote_text.split(" ")
+    probe = " ".join(words[:ANCHOR_PROBE_WORDS])
     anchor = None
+    candidates = []  # (line index, anchor)
     for i, line in enumerate(lines):
         heading = HEADING_ANCHOR.match(line)
         if heading:
             anchor = heading.group(1)
             continue
         text = normalize(line)
-        if probe in text:
-            return anchor
         # A list quote starts with a short item line and continues on the following lines.
-        if text and probe.startswith(text + " ") and probe in normalize(" ".join(lines[i:i + ANCHOR_PROBE_WORDS])):
-            return anchor
-    return None
+        if probe in text or (text and probe.startswith(text + " ")
+                             and probe in normalize(" ".join(lines[i:i + ANCHOR_PROBE_WORDS]))):
+            candidates.append((i, anchor))
+    for i, candidate_anchor in candidates:
+        start = normalize(" ".join(lines[i:i + len(words)])).find(quote_text)
+        if 0 <= start < len(normalize(lines[i])):
+            return candidate_anchor
+    return candidates[0][1] if candidates else None
 
 
 def page_link(url, quote, cache_dir):

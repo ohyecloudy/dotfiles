@@ -64,6 +64,15 @@ class PageLinkTest(unittest.TestCase):
         self.assertEqual(quotes.page_link("https://a.org/en-us/p", "UV layout Material organization Modeling and deformation",
                                           self.dir), "https://a.org/p?lang=en#uses")
 
+    def test_quote_sharing_first_words_with_earlier_sentence_gets_its_own_section(self):
+        _write_page(self.dir, "https://a.org/roam",
+                    "source: https://a.org/roam\n\n"
+                    "## Zettelkasten {#zettel}\nOrg-roam makes it easy to create links between ideas.\n"
+                    "## Creating Nodes {#create}\nOrg-roam makes it easy to create notes and link them together.\n",
+                    "plain\n")
+        self.assertEqual(quotes.page_link("https://a.org/roam", "Org-roam makes it easy to create notes and link them together.",
+                                          self.dir), "https://a.org/roam#create")
+
     def test_given_anchor_wins(self):
         self.assertEqual(quotes.page_link("https://a.org/en-us/p#top", "Intro text.", self.dir),
                          "https://a.org/p?lang=en#top")
