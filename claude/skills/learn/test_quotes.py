@@ -112,7 +112,43 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(quotes.check(path, self.dir), 0)
 
 
-LONG_BODY = "<p>%s</p>" % ("Niagara is the VFX system. " * 40)
+SOURCE_TEXT = ("// Copyright Epic Games, Inc.\n"
+               "#pragma once\n"
+               "\n"
+               "\t/** When enabled, particles simulate\n"
+               "\t * in local space. */\n"
+               "\tUPROPERTY(EditAnywhere, Category = \"Emitter\")\n"
+               "\tuint8 bLocalSpace : 1;\n")
+
+
+class LocalSourceTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = os.path.join(tmp.name, "NiagaraEmitter.h").replace("\\", "/")
+        with open(self.path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(SOURCE_TEXT)
+        self.dir = tmp.name
+
+    def test_link_to_local_file_points_at_the_line_where_quote_starts(self):
+        quote = "/** When enabled, particles simulate * in local space. */"
+        self.assertEqual(quotes.file_link(self.path, quote), "file:%s::4" % self.path)
+
+    def test_link_to_missing_quote_is_an_error(self):
+        with self.assertRaises(ValueError):
+            quotes.file_link(self.path, "bWorldSpace")
+
+    def test_check_statuses_for_local_file(self):
+        quote = quotes.normalize('UPROPERTY(EditAnywhere, Category = "Emitter") uint8 bLocalSpace : 1;')
+        def source(target):
+            return "- 출처: [[%s][UE > NiagaraEmitter.h]]" % target
+        self.assertEqual(quotes._check_one(quote, source("file:%s::6" % self.path), self.dir), "OK")
+        self.assertEqual(quotes._check_one(quote, source("file:%s::4" % self.path), self.dir), "WRONG_LINE (starts at 6)")
+        self.assertEqual(quotes._check_one("bWorldSpace", source("file:%s::6" % self.path), self.dir), "MISSING_IN_FILE")
+        self.assertTrue(quotes._check_one(quote, source("file:%s/none.h::1" % self.dir), self.dir).startswith("FILE_UNREADABLE"))
+
+
+LONG_BODY ="<p>%s</p>" % ("Niagara is the VFX system. " * 40)
 
 
 class RenderFallbackTest(unittest.TestCase):

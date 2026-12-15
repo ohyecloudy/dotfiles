@@ -7,6 +7,7 @@ section link, and re-checks every quote in a learning org file against its page.
 Usage:
   python -I -X utf8 quotes.py fetch <url> --cache <dir> [--render]  page text path on stdout
   python -I -X utf8 quotes.py link <url> <quote> --cache <dir>    section url on stdout
+  python -I -X utf8 quotes.py link <local file> <quote>           'file:<abs path>::<line>' on stdout
   python -I -X utf8 quotes.py check <file.org> --cache <dir>      one line per quote, exit 2 if any fails
   python -I -X utf8 quotes.py youtube <query> [--channel @handle]  'url | title | channel (@handle) | length' per video
 
@@ -191,8 +192,7 @@ def find_anchor(lines, quote):
     quote continues wins, since other sentences on the page can open with the same words.
     """
     quote_text = normalize(quote)
-    words = quote_text.split(" ")
-    probe = " ".join(words[:ANCHOR_PROBE_WORDS])
+    probe = _probe(quote_text)
     anchor = None
     candidates = []  # (line index, anchor)
     for i, line in enumerate(lines):
@@ -200,16 +200,55 @@ def find_anchor(lines, quote):
         if heading:
             anchor = heading.group(1)
             continue
-        text = normalize(line)
-        # A list quote starts with a short item line and continues on the following lines.
-        if probe in text or (text and probe.startswith(text + " ")
-                             and probe in normalize(" ".join(lines[i:i + ANCHOR_PROBE_WORDS]))):
+        if _probe_matches(lines, i, probe):
             candidates.append((i, anchor))
     for i, candidate_anchor in candidates:
-        start = normalize(" ".join(lines[i:i + len(words)])).find(quote_text)
-        if 0 <= start < len(normalize(lines[i])):
+        if _quote_starts_at(lines, i, quote_text):
             return candidate_anchor
     return candidates[0][1] if candidates else None
+
+
+def _probe(quote_text):
+    return " ".join(quote_text.split(" ")[:ANCHOR_PROBE_WORDS])
+
+
+def _probe_matches(lines, i, probe):
+    text = normalize(lines[i])
+    # A list or comment quote starts with a short line and continues on the following lines.
+    return probe in text or (bool(text) and probe.startswith(text + " ")
+                             and probe in normalize(" ".join(lines[i:i + ANCHOR_PROBE_WORDS])))
+
+
+def _quote_starts_at(lines, i, quote_text):
+    start = normalize(" ".join(lines[i:i + len(quote_text.split(" "))])).find(quote_text)
+    return 0 <= start < len(normalize(lines[i]))
+
+
+def quote_start_lines(lines, quote):
+    """1-based numbers of the lines where the whole quote starts."""
+    quote_text = normalize(quote)
+    probe = _probe(quote_text)
+    return [i + 1 for i in range(len(lines))
+            if _probe_matches(lines, i, probe) and _quote_starts_at(lines, i, quote_text)]
+
+
+def read_source(path):
+    """Lines of a local source file. UE keeps a few headers in UTF-16; the rest is UTF-8."""
+    with open(path, "rb") as f:
+        data = f.read()
+    encoding = "utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
+    return data.decode(encoding, errors="replace").splitlines()
+
+
+def file_link(path, quote):
+    """org link target 'file:<abs path>::<line>' for a quote from a local source file.
+
+    Raises ValueError if the quote is not in the file, OSError if the file can't be read.
+    """
+    starts = quote_start_lines(read_source(path), quote)
+    if not starts:
+        raise ValueError("quote not found in %s" % path)
+    return "file:%s::%d" % (os.path.abspath(path).replace("\\", "/"), starts[0])
 
 
 def page_link(url, quote, cache_dir):
@@ -387,6 +426,8 @@ def _check_one(quote, source, cache_dir):
     link_match = SOURCE_LINE.search(source)
     if not link_match:
         return "NO_SOURCE"
+    if link_match.group(1).startswith("file:"):
+        return _check_file(quote, link_match.group(1)[len("file:"):])
     try:
         _, plain = fetch(link_match.group(1), cache_dir)
     except (OSError, urllib.error.URLError) as e:
@@ -394,6 +435,20 @@ def _check_one(quote, source, cache_dir):
     with open(plain, encoding="utf-8") as f:
         page = normalize(f.read())
     return "OK" if quote in page else "MISSING_IN_PAGE"
+
+
+def _check_file(quote, target):
+    """The quote must start at the linked line, so the link still jumps to it after the file changes."""
+    path, _, line = target.partition("::")
+    try:
+        starts = quote_start_lines(read_source(path), quote)
+    except OSError as e:
+        return "FILE_UNREADABLE (%s)" % e
+    if not starts:
+        return "MISSING_IN_FILE"
+    if line and (not line.isdigit() or int(line) not in starts):
+        return "WRONG_LINE (starts at %d)" % starts[0]
+    return "OK"
 
 
 YT_INITIAL_DATA = re.compile(r"var ytInitialData = (\{.*?\});</script>", re.DOTALL)
@@ -478,6 +533,13 @@ def main(argv):
             print("quotes: fetch failed: %s: %s" % (args[1], e), file=sys.stderr)
             return 1
         print(marked)
+        return 0
+    if len(args) == 3 and args[0] == "link" and os.path.isfile(args[1]):
+        try:
+            print(file_link(args[1], args[2]))
+        except (OSError, ValueError) as e:
+            print("quotes: link failed: %s" % e, file=sys.stderr)
+            return 1
         return 0
     if len(args) == 3 and args[0] == "link" and cache_dir:
         try:
