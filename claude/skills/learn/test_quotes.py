@@ -3,6 +3,7 @@
 Run: python -I -X utf8 -m unittest test_quotes   (from this directory)
 """
 
+import json
 import os
 import tempfile
 import unittest
@@ -98,6 +99,47 @@ class CheckTest(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as f:
             f.write("#+begin_quote\nNodes are the basic unit of org-roam.\n#+end_quote\n- 출처: [[https://a.org/p][p]]\n")
         self.assertEqual(quotes.check(path, self.dir), 0)
+
+
+def _yt_page(data):
+    return '<html><script>var ytInitialData = %s;</script><p>x</p></html>' % json.dumps(data)
+
+
+def _video(video_id, title, channel, handle, length):
+    return {"videoRenderer": {
+        "videoId": video_id,
+        "title": {"runs": [{"text": title}]},
+        "ownerText": {"runs": [{"text": channel, "navigationEndpoint": {
+            "browseEndpoint": {"canonicalBaseUrl": "/" + handle}}}]},
+        "lengthText": {"simpleText": length},
+    }}
+
+
+class YoutubeTest(unittest.TestCase):
+    def test_search_url_with_and_without_channel(self):
+        self.assertEqual(quotes.youtube_search_url("niagara quick start"),
+                         "https://www.youtube.com/results?search_query=niagara+quick+start")
+        self.assertEqual(quotes.youtube_search_url("niagara", "@UnrealEngine"),
+                         "https://www.youtube.com/@UnrealEngine/search?query=niagara")
+
+    def test_videos_are_read_from_nested_initial_data(self):
+        page = _yt_page({"contents": {"sections": [
+            {"items": [_video("a1", "Intro to Niagara", "Unreal Engine", "@UnrealEngine", "18:09")]},
+            {"items": [{"adRenderer": {}}, _video("b2", "Niagara Tips", "Fan Channel", "@fan", "5:31")]},
+        ]}})
+        self.assertEqual(quotes.parse_videos(page), [
+            quotes.Video("a1", "Intro to Niagara", "Unreal Engine", "@UnrealEngine", "18:09"),
+            quotes.Video("b2", "Niagara Tips", "Fan Channel", "@fan", "5:31"),
+        ])
+
+    def test_video_line_has_watch_url_and_channel_handle(self):
+        video = quotes.Video("a1", "Intro", "Unreal Engine", "@UnrealEngine", "18:09")
+        self.assertEqual(quotes.format_video(video),
+                         "https://www.youtube.com/watch?v=a1 | Intro | Unreal Engine (@UnrealEngine) | 18:09")
+
+    def test_page_without_initial_data_is_an_error(self):
+        with self.assertRaises(ValueError):
+            quotes.parse_videos("<html><p>consent page</p></html>")
 
 
 if __name__ == "__main__":

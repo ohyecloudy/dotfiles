@@ -8,6 +8,7 @@ Usage:
   python -I -X utf8 quotes.py fetch <url> --cache <dir>           page text path on stdout
   python -I -X utf8 quotes.py link <url> <quote> --cache <dir>    section url on stdout
   python -I -X utf8 quotes.py check <file.org> --cache <dir>      one line per quote, exit 2 if any fails
+  python -I -X utf8 quotes.py youtube <query> [--channel @handle]  'url | title | channel (@handle) | length' per video
 
 link uses the page's canonical url and the anchor of the heading above the quote (unless <url>
 already has one). No text fragment (#:~:text=): sites like dev.epicgames.com don't honor it reliably.
@@ -15,8 +16,10 @@ already has one). No text fragment (#:~:text=): sites like dev.epicgames.com don
 Exit codes: 0 ok, 1 usage or I/O error, 2 at least one quote failed the check.
 """
 
+import collections
 import hashlib
 import html.parser
+import json
 import os
 import re
 import ssl
@@ -310,6 +313,69 @@ def _check_one(quote, source, cache_dir):
     return "OK" if quote in page else "MISSING_IN_PAGE"
 
 
+YT_INITIAL_DATA = re.compile(r"var ytInitialData = (\{.*?\});</script>", re.DOTALL)
+YT_MAX_RESULTS = 10
+Video = collections.namedtuple("Video", "video_id title channel handle length")
+
+
+def youtube_search_url(query, channel=None):
+    """Site-wide search, or search inside one channel (@handle).
+
+    Web search engines rarely return youtube.com results, and site-wide YouTube search ranks fan
+    channels above the official one, so searching inside the official channel is the reliable way.
+    """
+    if channel:
+        return "https://www.youtube.com/%s/search?%s" % (channel, urllib.parse.urlencode({"query": query}))
+    return "https://www.youtube.com/results?" + urllib.parse.urlencode({"search_query": query})
+
+
+def _yt_text(obj):
+    if not obj:
+        return ""
+    if "simpleText" in obj:
+        return obj["simpleText"]
+    return "".join(run.get("text", "") for run in obj.get("runs", []))
+
+
+def _video_renderers(node):
+    if isinstance(node, dict):
+        if "videoRenderer" in node:
+            yield node["videoRenderer"]
+        for value in node.values():
+            yield from _video_renderers(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _video_renderers(value)
+
+
+def parse_videos(page):
+    """Videos in a YouTube search page, in page order. ValueError if the page has no result data."""
+    match = YT_INITIAL_DATA.search(page)
+    if not match:
+        raise ValueError("no ytInitialData in page (consent or error page?)")
+    videos = []
+    for renderer in _video_renderers(json.loads(match.group(1))):
+        owner = renderer.get("ownerText") or renderer.get("longBylineText") or {}
+        runs = owner.get("runs") or [{}]
+        browse = runs[0].get("navigationEndpoint", {}).get("browseEndpoint", {})
+        videos.append(Video(renderer["videoId"], _yt_text(renderer.get("title")), _yt_text(owner),
+                            browse.get("canonicalBaseUrl", "").lstrip("/"), _yt_text(renderer.get("lengthText"))))
+    return videos
+
+
+def format_video(video):
+    return "https://www.youtube.com/watch?v=%s | %s | %s (%s) | %s" % (
+        video.video_id, video.title, video.channel, video.handle, video.length)
+
+
+def youtube_search(query, channel=None):
+    request = urllib.request.Request(youtube_search_url(query, channel),
+                                     headers={"User-Agent": USER_AGENT, "Accept-Language": "en"})
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS, context=_ssl_context()) as response:
+        page = response.read().decode(response.headers.get_content_charset() or "utf-8", errors="replace")
+    return parse_videos(page)[:YT_MAX_RESULTS]
+
+
 def _option(argv, name):
     if name in argv:
         i = argv.index(name)
@@ -335,6 +401,17 @@ def main(argv):
             print("quotes: fetch failed: %s: %s" % (args[1], e), file=sys.stderr)
             return 1
         return 0
+    if len(args) >= 2 and args[0] == "youtube":
+        args, channel = _option(args, "--channel")
+        if len(args) == 2:
+            try:
+                videos = youtube_search(args[1], channel)
+            except (OSError, urllib.error.URLError, ValueError) as e:
+                print("quotes: youtube search failed: %s: %s" % (args[1], e), file=sys.stderr)
+                return 1
+            for video in videos:
+                print(format_video(video))
+            return 0
     if len(args) == 2 and args[0] == "check" and cache_dir:
         try:
             return check(args[1], cache_dir)
