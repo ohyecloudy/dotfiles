@@ -5,13 +5,13 @@
 
 (ert-deftest my/org-cliplink-test/refine-jira-removes-query ()
   (should (equal (my/org-cliplink--refine-url
-                  "https://example.atlassian.net/browse/WINDI-2175?xpis=abc")
-                 "https://example.atlassian.net/browse/WINDI-2175")))
+                  "https://example.atlassian.net/browse/PROJ-123?xpis=abc")
+                 "https://example.atlassian.net/browse/PROJ-123")))
 
 (ert-deftest my/org-cliplink-test/refine-jira-keeps-plain-url ()
   (should (equal (my/org-cliplink--refine-url
-                  "https://example.atlassian.net/browse/WINDI-2175")
-                 "https://example.atlassian.net/browse/WINDI-2175")))
+                  "https://example.atlassian.net/browse/PROJ-123")
+                 "https://example.atlassian.net/browse/PROJ-123")))
 
 (ert-deftest my/org-cliplink-test/refine-confluence-with-title ()
   (should (equal (my/org-cliplink--refine-url

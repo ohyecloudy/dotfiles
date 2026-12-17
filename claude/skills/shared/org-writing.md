@@ -73,23 +73,23 @@ heading 하나 = 관심사 하나. 한 heading에 bullet이 몰리면 접어서 
 Before - 한 bullet에 결과, 조건, 전제, 근거가 섞임.
 
 ```org
-  - 답: 예 - 설치본 5.8.0 DLL을 참조해 빌드한 HordeServer.GoogleChat.dll(dll+pdb 2개)을 설치 디렉터리에 넣고 server.json으로 켜면, 서버 재빌드 없이 로드되고 config 갱신 시 Google Chat에 메시지가 도착함
-  - 핵심 근거: 실서버 로그 Loading ...GoogleChat.dll -> Configuration updated (success) -> webhook POST HTTP 200 + message name, 약 1초 - b470a1ac31
+  - 답: 예 - 설치본 5.8.0 DLL을 참조해 빌드한 HordeServer.Slack.dll(dll+pdb 2개)을 설치 디렉터리에 넣고 server.json으로 켜면, 서버 재빌드 없이 로드되고 config 갱신 시 Slack에 메시지가 도착함
+  - 핵심 근거: 실서버 로그 Loading ...Slack.dll -> Configuration updated (success) -> webhook POST HTTP 200 + message name, 약 1초 - a1b2c3d4e5
 ```
 
 After
 
 ```org
   - 답: 예
-    + config 갱신 시 Google Chat에 메시지가 도착함
-    + HordeServer.GoogleChat.dll(dll+pdb 2개)을 설치 디렉터리에 넣고 server.json으로 켜면 서버 재빌드 없이 로드
+    + config 갱신 시 Slack에 메시지가 도착함
+    + HordeServer.Slack.dll(dll+pdb 2개)을 설치 디렉터리에 넣고 server.json으로 켜면 서버 재빌드 없이 로드
       - 설치본 5.8.0 DLL을 참조해 빌드
   - 핵심 근거
-    + 실서버 로그 Loading ...GoogleChat.dll
+    + 실서버 로그 Loading ...Slack.dll
     + Configuration updated (success)
     + webhook POST HTTP 200 + message name
     + 약 1초
-    + 커밋: b470a1ac31
+    + 커밋: a1b2c3d4e5
 ```
 
 ## 코드 블록
@@ -129,7 +129,7 @@ After
 
 *** 정리 - Build 플러그인 참조 필요
 
-    - GoogleChat 플러그인은 HordeServer.Build.dll도 참조해야 INotificationSink를 구현 가능
+    - Slack 플러그인은 HordeServer.Build.dll도 참조해야 INotificationSink를 구현 가능
 ```
 
 ## 공통 표기

@@ -136,9 +136,9 @@ treeView-beta
     Plugins/
         Build/
             NotificationService.cs ## sink 팬아웃
-        GoogleChat/
-            GoogleChatPlugin.cs :::highlight ## 진입점, 서비스 등록
-            GoogleChatWebhookSender.cs :::highlight ## POST와 실패 격리
+        Slack/
+            SlackPlugin.cs :::highlight ## 진입점, 서비스 등록
+            SlackWebhookSender.cs :::highlight ## POST와 실패 격리
 ```
 
 - 변경 파일과 그 파일을 이해하는 데 필요한 이웃 파일만. 저장소 전체를 펼치지 않는다.
@@ -149,11 +149,11 @@ treeView-beta
 swimlane-beta TB
   subgraph load [로드/등록]
     scan["ServerApp<br/>플러그인 DLL 로드"]
-    reg["GoogleChatPlugin<br/>ConfigureServices"]
+    reg["SlackPlugin<br/>ConfigureServices"]
   end
   subgraph run [config 갱신 전송]
     fan["NotificationService<br/>sink 팬아웃"]
-    send["GoogleChatWebhookSender<br/>webhook POST"]
+    send["SlackWebhookSender<br/>webhook POST"]
   end
   scan -->|loads| reg
   fan -->|calls sink| send
@@ -175,12 +175,12 @@ sequenceDiagram
     participant SA as ServerApp<br/>플러그인 로드
     participant PC as PluginCollection<br/>서비스 등록
   end
-  box GoogleChat 플러그인
-    participant GP as GoogleChatPlugin<br/>진입점
+  box Slack 플러그인
+    participant GP as SlackPlugin<br/>진입점
   end
   SA ->> PC: AddPlugin(assembly)
   PC ->> GP: ?ConfigureServices(services)
-  GP ->> GP: AddSingleton(INotificationSink, GoogleChatNotificationSink)
+  GP ->> GP: AddSingleton(INotificationSink, SlackNotificationSink)
 ```
 
 - 시점 하나에 1장. 소유 경계(호스트/플러그인/외부)는 `box`로 묶는다.

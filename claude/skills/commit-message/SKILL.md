@@ -20,7 +20,7 @@ description: 커밋 메시지 생성. "커밋", "커밋 메시지 작성해줘",
 
 | 종류     | 형식                                          | subject | body |
 |----------|-----------------------------------------------|---------|------|
-| company  | `WINDI-<키> <type>(<scope>): <subject>`       | 한글    | 한글 |
+| company  | `<Jira 키> <type>(<scope>): <subject>`        | 한글    | 한글 |
 | personal | `<type>(<scope>): <subject>`                  | 영어    | 한글 |
 
 - company의 Jira 키는 최근 `git log`에서 같은 작업의 키를 쓴다. 같은 작업인지 확실하지 않으면 추측하지 말고 묻는다
@@ -78,7 +78,7 @@ description: 커밋 메시지 생성. "커밋", "커밋 메시지 작성해줘",
 company:
 
 ```
-WINDI-2175 feat(googlechat): 취소한 잡을 Cancelled로 표시
+PROJ-123 feat(auth): 로그인 실패 시 재시도 횟수 표시
 
 변경 이유와 핵심 내용을 한글로 설명.
 이전 동작과의 차이가 있으면 여기에 기술.

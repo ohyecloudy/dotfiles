@@ -107,7 +107,7 @@ class ShortNamesTest(unittest.TestCase):
         self.assertEqual(names, {"a/x/SKILL.md": "x/SKILL.md", "a/y/SKILL.md": "y/SKILL.md", "b/z.c": "z.c"})
 
     def test_directory_labels_keep_last_two_segments(self):
-        self.assertEqual(smell_map.short_dir("Windi/ContentTool/CSShare"), ".../ContentTool/CSShare")
+        self.assertEqual(smell_map.short_dir("Game/Tools/Shared"), ".../Tools/Shared")
         self.assertEqual(smell_map.short_dir("src/x"), "src/x")
         self.assertEqual(smell_map.short_dir(""), "/")
 
