@@ -3164,6 +3164,8 @@
 
    파일 검색 중 =embark-act= 로 고른 파일을 agent-shell 로 전송.
 
+   =org-roam-node-find= 후보는 completion category 가 =org-roam-node= 라서 =embark-file-map= 이 안 걸림. embark 에 이 category 용 키맵이 없어서 직접 만들고, 후보 문자열의 =node= text property(org-roam 이 붙임)로 노드 파일을 찾아 같은 함수로 전송.
+
    #+begin_src elisp :lexical t
      (after! (embark agent-shell)
        (defun my/agent-shell-embark-send-file (file)
@@ -3174,7 +3176,24 @@
            ;; 두 번째 인자 t = pick-shell (send-file-to 와 동일하게 shell 선택 프롬프트).
            (agent-shell-send-file nil t)))
 
-       (define-key embark-file-map (kbd "a") #'my/agent-shell-embark-send-file))
+       (define-key embark-file-map (kbd "a") #'my/agent-shell-embark-send-file)
+
+       (defun my/agent-shell-embark-send-org-roam-node (candidate)
+         "Send the file of the org-roam node behind CANDIDATE to an agent-shell.
+     CANDIDATE is an `org-roam-node-read' candidate carrying a `node' text property."
+         (let ((node (get-text-property 0 'node candidate)))
+           (unless node
+             (user-error "No org-roam node attached to candidate: %s" candidate))
+           (my/agent-shell-embark-send-file (org-roam-node-file node))))
+
+       (defvar my/embark-org-roam-node-map
+         (let ((map (make-sparse-keymap)))
+           (set-keymap-parent map embark-general-map)
+           (define-key map (kbd "a") #'my/agent-shell-embark-send-org-roam-node)
+           map)
+         "Embark actions for `org-roam-node' completion candidates.")
+
+       (add-to-list 'embark-keymap-alist '(org-roam-node my/embark-org-roam-node-map)))
    #+end_src
 
 *** agent-shell-notifications
