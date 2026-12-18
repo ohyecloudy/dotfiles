@@ -91,6 +91,11 @@
     autoupdate = true
 [merge]
     conflictstyle = zdiff3
+# git-crypt 암호화 파일을 복호화해서 merge. .gitattributes 에 `merge=git-crypt` 지정된 파일에만 적용됨
+[merge "git-crypt"]
+    name = git-crypt aware merge
+    driver = git-crypt-merge %O %A %B %L %S %X %Y
+    recursive = binary
 
 [git-p4]
 	metadataFallbackEncoding = cp949

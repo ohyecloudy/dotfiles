@@ -1,0 +1,55 @@
+#!/bin/sh
+# git merge driver for git-crypt files. git merges the encrypted (clean) blobs,
+# which look binary and get no conflict markers; this decrypts, merges as text,
+# and re-encrypts so the result is stored encrypted like any other blob.
+#
+# Usage (gitconfig):
+#   [merge "git-crypt"]
+#       driver = git-crypt-merge %O %A %B %L %S %X %Y
+# Contract: exit 0 = clean merge, 1..127 = conflicts left in %A,
+#           >128 = driver failure (git aborts the merge for this path).
+
+FAILURE=255
+
+if [ $# -ne 7 ]; then
+    echo "usage: git-crypt-merge BASE CURRENT OTHER MARKER_SIZE BASE_LABEL CURRENT_LABEL OTHER_LABEL" >&2
+    exit $FAILURE
+fi
+
+base=$1 current=$2 other=$3 marker_size=$4
+base_label=$5 current_label=$6 other_label=$7
+
+tmp=$(mktemp -d) || exit $FAILURE
+# Git for Windows: native git cannot resolve MSYS paths like /tmp/...
+if command -v cygpath >/dev/null 2>&1; then
+    tmp=$(cygpath -m "$tmp")
+fi
+trap 'rm -rf "$tmp"' EXIT
+
+# An empty blob (e.g. no common ancestor) has nothing to decrypt.
+decrypt() {
+    if [ -s "$1" ]; then
+        git-crypt smudge < "$1" > "$2"
+    else
+        : > "$2"
+    fi
+}
+
+decrypt "$base" "$tmp/base" || { echo "git-crypt-merge: failed to decrypt base" >&2; exit $FAILURE; }
+decrypt "$current" "$tmp/current" || { echo "git-crypt-merge: failed to decrypt current" >&2; exit $FAILURE; }
+decrypt "$other" "$tmp/other" || { echo "git-crypt-merge: failed to decrypt other" >&2; exit $FAILURE; }
+
+# merge-file honors merge.conflictStyle; its exit status is the conflict count (<0 on error).
+git merge-file --marker-size="$marker_size" \
+    -L "$current_label" -L "$base_label" -L "$other_label" \
+    "$tmp/current" "$tmp/base" "$tmp/other"
+status=$?
+if [ $status -gt 127 ]; then
+    echo "git-crypt-merge: git merge-file failed" >&2
+    exit $FAILURE
+fi
+
+git-crypt clean < "$tmp/current" > "$current" || { echo "git-crypt-merge: failed to re-encrypt result" >&2; exit $FAILURE; }
+
+[ $status -eq 0 ] && exit 0
+exit 1
