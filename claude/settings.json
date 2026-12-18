@@ -74,6 +74,16 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat ~/.claude/hooks/reply_style_reminder.txt"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
