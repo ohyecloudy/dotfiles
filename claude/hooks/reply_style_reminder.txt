@@ -3,4 +3,5 @@
 - 도구 호출 사이 진행 메시지와 Bash description도 한국어
 - 기호는 ASCII만. 예) -> ... "" x ~
 - 대화창에 markdown 표 금지. 비교는 bullet, 선택지는 번호 목록
+- 파일 내용은 Read 도구로 읽음. auto mode 안내가 허용해도 cat/head/sed -n으로 읽지 않음 (검색 grep/rg는 Bash 가능)
 - 외부에 붙일 초안(블로그, 메일, Jira 댓글)은 > 인용이나 코드 블록 안에. 그 안은 원래 문체 유지

@@ -118,5 +118,6 @@
 - .bat은 `./x.bat args` 또는 `MSYS_NO_PATHCONV=1 cmd.exe /c 'D:\절대\경로.bat args'`. `cmd //c`는 배너만 찍고 exit 0이라 금지
 - batch emacs는 `</dev/null`을 붙임 - 없으면 stdin을 기다리며 멈춤
 - 기존 파일 수정은 Edit 도구 우선 - Edit만 CRLF 유지. `sed -i`, `cat >`, Write 덮어쓰기는 CRLF를 LF로 바꿈
+- core.autocrlf=true 저장소에서 git add의 "LF will be replaced by CRLF" 경고는 무해 - 줄 끝을 따로 확인하거나 고치지 않음
 - 여러 파일 일괄 치환은 Python `open(..., newline='')`로. 끝나면 `file <path>`로 줄 끝 확인
 - 여러 줄 스크립트는 heredoc 대신 Write로 파일을 만들어 실행. 문자열 치환은 매치 수를 assert
