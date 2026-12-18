@@ -101,3 +101,5 @@
 	metadataFallbackEncoding = cp949
 	skipSubmitEdit = true
 	submitEncoding = cp949
+	# submit 시 rename을 p4 move로 기록해 p4 파일 이력 유지
+	detectRenames = true
