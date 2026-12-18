@@ -612,4 +612,4 @@ push 전에 커밋을 **이해했는지** 확인한다. 질문 대상은 커밋�
 
 ## 포매팅
 
-[reading-doc.md](../shared/reading-doc.md)의 "포매팅"(위치 검사 -> heading 링크 검사 -> 정렬)을 생성, 수정한 .org 파일에 실행한다. 커밋 메시지 example 블록과 코드 블록 안 라인의 위치 검사 출력은 위반이 아니다 - 고치지 않는다(§org 표기).
+[reading-doc.md](../shared/reading-doc.md)의 "포매팅"(검사 -> 정렬)을 생성, 수정한 .org 파일에 실행한다. 커밋 메시지 example 블록과 코드 블록 안 라인의 `code-location` 검사 출력은 위반이 아니다 - 고치지 않는다(§org 표기).

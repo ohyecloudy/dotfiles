@@ -45,19 +45,12 @@
 
 ### 검사
 
-쓴 뒤 아래를 실행한다. 출력이 있으면 위반 - 고치고 출력이 없을 때까지 다시 실행한다.
+쓴 뒤 [org-formatting.md](org-formatting.md)의 검사를 실행한다. `[code-location]` 출력이 이 규칙 위반이다. 규칙(정규식)은 [org-check.el](org-check.el)의 `org-check-location-rules`, `org-check-link-rules`.
 
-```bash
-for f in <파일들>; do
-  sed -E 's/\[\[[^]]*\](\[[^]]*\])?\]//g' "$f" | grep -nE '=:[0-9]+=|=([A-Za-z]:)?/[^=[:space:]]*/[^=]*=|(^|[^[:alnum:]_.-])([A-Za-z]:|~)?/[^[:space:]]*:[0-9]+|(^|[^/[:alnum:]_.-])[[:alnum:]_.-]+\.[[:alpha:]]+:[0-9]+' | sed "s|^|$f:|"
-  grep -nE '=\[\[|\[\[file:[^]]*[^:]:[0-9]+\]|\[\[file:[^]]*::[0-9]+-|\[\[file:/[A-Za-z]/|\[\[file:([^/A-Za-z~]|[A-Za-z][^:])' "$f" | sed "s|^|$f:|"
-done
-```
-
-- 첫 줄: 링크를 지운 뒤 남은 위치 - 라인만 축약, verbatim 경로, 맨 경로, 파일명만. `sed`는 라인 단위라 라인 번호가 보존된다.
-- 둘째 줄: verbatim 링크, 링크 target - 단일 콜론 라인, 라인 범위, MSYS 경로, 상대 경로.
-- verbatim 경로 패턴은 슬래시 2개 이상을 요구한다 - `=/code-tour=` 같은 slash command 오탐 회피.
-- 라인 없는 링크는 잡지 않는다(스킬별 예외·디렉터리와 구분이 어렵다). 위 규칙으로 직접 지킨다.
+- 링크를 지운 뒤 남은 위치: 라인만 축약, verbatim 경로, 맨 경로, 파일명만.
+- 링크: verbatim 링크, 링크 target의 단일 콜론 라인, 라인 범위, MSYS 경로, 상대 경로.
+- verbatim 경로는 슬래시 2개 이상을 요구한다 - `=/code-tour=` 같은 slash command 오탐 회피. 첫 `/` 바로 뒤의 `/`는 경로로 보지 않는다 - `=//CULTURE=`, `=//=` 같은 주석 표기 오탐 회피.
+- 라인 없는 링크는 잡지 않는다(스킬별 예외·디렉터리와 구분이 어렵다). 위 규칙으로 직접 지킨다. 없는 파일로 가는 링크는 org-lint `link-to-local-file`이 잡는다.
 
 ## 그 밖(채팅, JSON)
 

@@ -95,6 +95,7 @@
   - 그래도 이어 써야 할 때만 아래 행으로 이어 쓰기(나머지 셀은 빈칸) + 그 테이블의 항목(논리 행) 사이에 구분선 `|---+---|`
   - 이어 쓴 행이 없는 테이블은 헤더 아래 구분선만 - 구분선마다 export 행 그룹이 끊김
   - 정렬은 emacs batch `org-table-align`으로 (한글 2칸 폭 반영, 수동 정렬 금지)
+- org 파일을 만들거나 고친 뒤 `~/.claude/skills/shared/org-formatting.md`의 검사(org-check.el)와 정렬(org-format.el)을 실행. 정렬용 .el이나 검사 명령을 새로 쓰지 않음
 
 ## Local Configuration
 

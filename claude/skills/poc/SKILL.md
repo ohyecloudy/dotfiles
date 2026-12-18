@@ -139,7 +139,7 @@ trade-off 표의 각 셀에 근거가 `실측`인지 `분석`인지 표시한다
 
 ### 6. 포매팅
 
-[reading-doc.md](../shared/reading-doc.md)의 "포매팅"(위치 검사 -> heading 링크 검사 -> 정렬)을 poc.org에 실행한다.
+[reading-doc.md](../shared/reading-doc.md)의 "포매팅"(검사 -> 정렬)을 poc.org에 실행한다.
 
 ### 7. 문서 커밋
 

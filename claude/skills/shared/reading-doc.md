@@ -108,12 +108,5 @@
 
 생성, 수정한 .org 파일에 순서대로 실행한다.
 
-1. [code-locations.md](code-locations.md)의 검사 - 출력이 없을 때까지 위반을 고친다. 원문 보존 블록(스킬이 지정)의 출력은 위반이 아니다.
-2. heading 링크 검사 - 출력이 있으면 대상 없는 링크. 제목을 맞추고 다시 실행한다.
-
-   ```bash
-   f=<생성한 .org 파일>
-   awk 'FNR==NR { if (match($0, /^\*+ /)) { h = substr($0, RLENGTH + 1); sub(/^(TODO|KEEP|REVERT|DONE) /, "", h); gsub(/ *\[[0-9]*(%|\/[0-9]*)\]/, "", h); sub(/[ \t]+(:[^ \t]+:)?[ \t]*$/, "", h); H[h] = 1 } next } { s = $0; while (match(s, /\[\[\*[^]]+\]/)) { t = substr(s, RSTART + 3, RLENGTH - 4); if (!(t in H)) print FILENAME ":" FNR ": " t; s = substr(s, RSTART + RLENGTH) } }' "$f" "$f"
-   ```
-
-3. [org-formatting.md](org-formatting.md)의 정렬.
+1. [org-formatting.md](org-formatting.md)의 검사 - 코드 위치, heading 링크, org-lint, 줄 끝. 출력이 없을 때까지 위반을 고친다. 원문 보존 블록(스킬이 지정)의 출력은 위반이 아니다.
+2. [org-formatting.md](org-formatting.md)의 정렬.

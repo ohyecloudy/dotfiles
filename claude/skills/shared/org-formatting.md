@@ -1,6 +1,37 @@
-# org 정렬 (정본)
+# org 검사와 정렬 (정본)
 
-org 문서를 쓰는 스킬(`code-tour`, `walkthrough`, `catch-up`, `to-spec`, `to-tickets`, `domain-modeling`, `improve-codebase-architecture`, `poc`, `session-notes`, `friction-audit`, `to-org`)이 공유하는 마무리 단계. 생성·수정한 .org를 emacs에서 열었다 저장한 것과 같은 상태로 만든다 - 사용자가 emacs로 열어 저장할 때 diff가 생기지 않게 하려고 둔다. 명령이 스킬마다 복사돼 있으면 한 곳만 고쳐져 갈라지므로 여기 하나만 둔다.
+org 문서를 쓰는 스킬(`code-tour`, `walkthrough`, `catch-up`, `to-spec`, `to-tickets`, `domain-modeling`, `improve-codebase-architecture`, `poc`, `session-notes`, `friction-audit`, `to-org`)과 스킬 없이 org 파일을 고치는 작업이 공유하는 마무리 단계. 검사로 규칙 위반을 찾아 고친 뒤, 정렬로 emacs에서 열었다 저장한 것과 같은 상태로 만든다 - 사용자가 emacs로 열어 저장할 때 diff가 생기지 않게 하려고 둔다. 명령이 스킬마다 복사돼 있으면 한 곳만 고쳐져 갈라지므로 여기 하나만 둔다.
+
+## 검사
+
+생성·수정한 .org 파일을 넘겨 실행한다. 출력이 있으면 위반이다 - 고치고 출력이 없을 때까지 다시 실행한다. 출력 형식은 `<절대 경로>:<줄>: [<검사 이름>] <메시지>`, 위반이 있으면 exit 1.
+
+Windows (PowerShell):
+
+```powershell
+emacs -Q --batch -l "$env:USERPROFILE\.claude\skills\shared\org-check.el" <생성·수정한 .org 파일들>
+```
+
+Windows (Git Bash):
+
+```bash
+emacs -Q --batch -l "$(cygpath -m ~/.claude/skills/shared/org-check.el)" <cygpath -m로 바꾼 .org 파일들> </dev/null
+```
+
+macOS / Linux:
+
+```bash
+emacs -Q --batch -l ~/.claude/skills/shared/org-check.el <생성·수정한 .org 파일들>
+```
+
+[org-check.el](org-check.el)이 하는 일:
+
+- `code-location`: [code-locations.md](code-locations.md)의 org 규칙 위반 - 링크 밖 코드 위치, 잘못된 링크 target.
+- `org-lint:<checker>`: org-lint 전체 checker. 대상 없는 heading 링크(`invalid-fuzzy-link`), 없는 파일 링크(`link-to-local-file`) 등.
+  - `emacs -Q`에 모드가 없는 `mermaid`, `json`, `markdown`, `scriban` 블록은 아는 언어로 친다. 그 밖의 모르는 언어는 오타로 보고한다. 늘리려면 `org-check-known-languages`에 추가.
+- `line-ending`: 한 파일에 CRLF와 LF가 섞임.
+- 원문 보존 부분(스킬이 지정한 인용, 금지 형식 예시)과 `#+begin_quote` 안 `/** ...` 같은 인용 줄의 `misplaced-heading`은 위반이 아니다 - 무시 표시 문법은 두지 않는다.
+- 테스트: `emacs -Q --batch -l org-check-test.el -f ert-run-tests-batch-and-exit` (이 디렉터리에서)
 
 ## 정렬
 

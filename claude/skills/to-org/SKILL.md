@@ -74,9 +74,9 @@ mkdir -p "$OUT"
 
 ### 4. 포매팅
 
-[reading-doc.md](../shared/reading-doc.md) "포매팅" 절차를 순서대로 모두 돌린다 - 코드 위치 검사, heading 링크 검사, [org-formatting.md](../shared/org-formatting.md)의 정렬.
+[reading-doc.md](../shared/reading-doc.md) "포매팅" 절차를 순서대로 모두 돌린다 - [org-formatting.md](../shared/org-formatting.md)의 검사와 정렬.
 
-- 원본이 인용한 경로 예시(코드 블록, verbatim 안)는 코드 위치 검사에 걸려도 고치지 않는다.
+- 원본이 인용한 경로 예시(코드 블록, verbatim 안)는 `code-location` 검사에 걸려도 고치지 않는다.
 
 ### 5. 보고
 

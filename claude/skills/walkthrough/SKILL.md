@@ -165,7 +165,7 @@ Skill 도구로 `explain-change`를 **인라인 호출**한다(세션 컨텍스�
 
 ### 5. 포매팅
 
-[reading-doc.md](../shared/reading-doc.md)의 "포매팅"(위치 검사 -> heading 링크 검사 -> 정렬)을 생성한 .org 파일에 실행한다.
+[reading-doc.md](../shared/reading-doc.md)의 "포매팅"(검사 -> 정렬)을 생성한 .org 파일에 실행한다.
 
 ### 6. 보고
 
