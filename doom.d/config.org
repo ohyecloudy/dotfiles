@@ -2827,13 +2827,6 @@
        (setq agent-shell-prefer-viewport-interaction t))
    #+end_src
 
-   agent shell 시작시 picker 유지 상태에서 claude-code를 선택
-
-   #+begin_src elisp :lexical t
-     (after! agent-shell
-       (setq agent-shell-preferred-agent-config '(preselect . claude-code)))
-   #+end_src
-
    목록 기호를 =•= =◦= 대신 =-= 로 표시. 기호(대시 등)는 ASCII만 쓰는 규칙에 맞추고, 복사 시에도 =-= 가 유지되도록. 깊이 구분은 들여쓰기로만
 
    #+begin_src elisp :lexical t
@@ -2846,6 +2839,29 @@
    #+begin_src elisp :lexical t
      (after! agent-shell
        (setq agent-shell-markdown-table-use-unicode-borders nil))
+   #+end_src
+
+*** agent-shell agent picker
+
+   agent picker 후보 지정. 후보가 하나면 picker 없이 바로 사용, 여러 개면 첫 번째를 preselect한 picker 표시
+
+   - 기본은 Claude Code만. 회사처럼 다른 agent도 쓰는 머신은 =config.local.el= 에서 다시 호출
+
+   #+begin_src elisp :lexical t
+     (defun my/agent-shell-use-agents (makers)
+       "Limit the agent picker to MAKERS, preferring the first one.
+     MAKERS is a non-empty list of `agent-shell-*-make-*-config' functions.
+     With a single maker the picker is skipped."
+       (unless makers
+         (user-error "my/agent-shell-use-agents: MAKERS is empty"))
+       (let ((first-id (map-elt (funcall (car makers)) :identifier)))
+         (setq agent-shell-agent-configs makers
+               agent-shell-preferred-agent-config
+               (if (cdr makers) (cons 'preselect first-id) first-id))))
+
+     (after! agent-shell
+       (my/agent-shell-use-agents
+        (list #'agent-shell-anthropic-make-claude-code-config)))
    #+end_src
 
 *** agent-shell rate limit indicator
