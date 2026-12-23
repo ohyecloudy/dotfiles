@@ -1,0 +1,9 @@
+:PROPERTIES:
+:STATUS_ALL: draft ready-for-agent ticketed
+:STATUS:   ticketed
+:END:
+#+title: 환불
+
+* 목표
+
+  - 환불

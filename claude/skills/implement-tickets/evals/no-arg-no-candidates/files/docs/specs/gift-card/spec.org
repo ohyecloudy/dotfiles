@@ -1,0 +1,9 @@
+:PROPERTIES:
+:STATUS_ALL: draft ready-for-agent ticketed
+:STATUS:   ready-for-agent
+:END:
+#+title: 상품권 결제
+
+* 목표
+
+  - 상품권 잔액으로 결제

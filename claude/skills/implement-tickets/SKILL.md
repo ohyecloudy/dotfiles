@@ -13,7 +13,10 @@ disable-model-invocation: true
 인자로 spec 폴더(`docs/specs/<slug>/`), spec 파일(`docs/specs/<slug>/spec.org` - 같은 폴더의 `tickets/`를 묶음으로 본다) 또는 티켓 폴더(`.../tickets/`, `docs/tickets/<slug>/`)를 받는다. to-tickets가 출력한 `/implement-tickets <spec.org 절대경로>` 명령을 그대로 받는 경로다.
 
 - 저장 위치(in-repo/외부)는 [project-docs-storage.md](../shared/project-docs-storage.md)로 판정한다. 외부 모드면 미러 트리에서 읽는다.
-- 인자가 없으면 `docs/specs/*/tickets/`, `docs/tickets/*/`에서 미완료 티켓이 있는 폴더를 후보로 제시하고 사용자에게 고르게 한다. silent auto-pick 금지.
+- 인자가 없을 때 - silent auto-pick 금지. 후보가 1개여도 고르게 한다.
+  - 외부 모드면 후보를 찾지 않는다. 인자로 spec 또는 티켓 폴더 경로가 필요하다고 알리고 멈춘다. to-tickets가 출력한 `/implement-tickets <spec.org 절대경로>`를 쓰면 된다.
+  - in-repo면 `docs/specs/*/tickets/`, `docs/tickets/*/` 중 `:STATUS: ready-for-agent` 티켓이 하나 이상인 폴더를 후보로 번호 목록으로 보여 준다. 한 줄에 폴더 절대 경로, spec `#+title`(spec 없는 `docs/tickets/<slug>/`는 slug), `ready-for-agent 수/전체 티켓 수`.
+  - 후보가 0개면 실행할 묶음이 없다고 알리고 멈춘다. 티켓이 없는 `:STATUS: ready-for-agent` spec이 있으면 `/to-tickets <spec.org 절대경로>`를 spec마다 한 줄로 안내한다.
 
 ## 2. 시작 검사
 

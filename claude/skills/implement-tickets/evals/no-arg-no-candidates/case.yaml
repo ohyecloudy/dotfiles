@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: no-arg-no-candidates
+expected_outcome: |
+  인자가 없고 in-repo(.project-docs)인데 ready-for-agent 티켓이 있는 폴더가 없다.
+  docs/specs/refund는 티켓이 전부 done이라 후보가 아니다.
+  실행할 묶음이 없다고 알리고 멈춘다.
+  티켓이 없는 ready-for-agent spec인 docs/specs/gift-card/spec.org에 대해 /to-tickets <절대경로> 한 줄을 안내한다.
+context:
+  scaffold_script: place-files.sh
