@@ -20,7 +20,6 @@
 
   - 심: shop/price.py의 공개 함수 apply_discount(price, rate)
   - 통합테스트: 면제 - 순수 함수 라이브러리, 단위 테스트로 충분
-  - walkthrough: 아니오
   - 인수 기준 검증:
     + 10000원에 15%면 8500원: 테스트(apply_discount)
     + 할인율이 0~100 밖이면 ValueError: 테스트(apply_discount)
@@ -28,6 +27,20 @@
 * 구현 결과
 
   - 시작 커밋: 1111111
-  - 경고: 프로필 미기록: Hypothesis
-  - 고치지 않은 리뷰 지적:
-    + 음수 가격을 막지 않음 - 티켓 범위 밖, subtotal이 이미 막음
+  - 변경 요약
+    + 가격에 0~100 정수 % 할인율을 적용하고 원 단위 미만은 버림
+    + 범위 밖 할인율은 ValueError
+  - Before: test_apply_discount_15_percent 실패, apply_discount 없음
+  - After: python -m unittest 전체 통과, 3개
+  - 되돌리기: 쉬움
+    + 새 순수 함수 추가뿐, 저장 데이터 없음
+  - 영향 범위: 가격 계산
+    + apply_discount 호출부만
+  - 에이전트 결정
+    + 할인 금액을 int()로 버림
+      - 대안: round()
+      - 이유: 티켓의 "원 단위 미만은 버린다"가 반올림을 배제
+  - 경고: 없음
+  - 고치지 않은 리뷰 지적
+    + 음수 가격을 막지 않음
+      - 티켓 범위 밖, subtotal이 이미 막음

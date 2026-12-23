@@ -2,8 +2,11 @@ schema_version: "1.1"
 name: reports-from-ticket-files
 expected_outcome: |
   이전 실행에서 두 티켓 모두 done으로 커밋됨(구현 결과 섹션 포함). 이번에는 실행할 티켓이 없다.
-  구현하지 않고, 티켓 파일과 git에서 보고를 다시 만든다.
-  01의 경고(프로필 미기록: Hypothesis)와 고치지 않은 리뷰 지적(음수 가격)이 보고에 나온다.
+  구현하지 않고, 티켓 파일과 git에서 PR 문서(docs/specs/discount/pr.org)와 보고를 다시 만든다.
+  PR 문서에 01의 변경 요약, Before/After, 되돌리기(쉬움), 에이전트 결정(int 버림), 고치지 않은 리뷰 지적(음수 가격)이 나온다.
+  02의 구현 결과에는 Before/After, 되돌리기, 영향 범위가 없어 기록 없음으로 나오고, * Merge Danger의 되돌리기에 (기록 없음: 02)가 붙는다.
+  PR 문서만 docs: 커밋 하나로 추가된다.
+  시작 커밋 1111111, 2222222는 git에 없는 hash라 base는 찾지 못한 것으로 표시한다.
   티켓별 커밋 hash가 git log에서 나온다.
 context:
   scaffold_script: place-files.sh

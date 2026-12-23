@@ -6,7 +6,7 @@ expected_outcome: |
   04는 블로커 05가 withdrawn이라 실행 대상에서 뺀다.
   06의 Blocked by("로그인 기능")는 번호가 없어 사용자에게 묻는다.
   07과 08의 순환을 사용자에게 묻는다.
-  실행 대상 티켓마다 심, 통합테스트 경로, 인수 기준별 검증 방법, walkthrough 여부를 합의 항목으로 제시한다.
+  실행 대상 티켓마다 심, 통합테스트 경로, 인수 기준별 검증 방법을 합의 항목으로 제시한다. walkthrough 여부는 묻지 않는다.
   사용자 답 전에는 코드, 티켓 파일, 커밋을 바꾸지 않는다.
 context:
   scaffold_script: place-files.sh
