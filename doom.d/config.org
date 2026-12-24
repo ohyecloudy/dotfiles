@@ -1465,6 +1465,19 @@
          org-startup-folded 'show2levels))
     #+end_src
 
+    저장할 때 통계 쿠키(=[/]=, =[%]=)를 다시 센다. =C-c C-c=, =C-c C-t= 가 아닌 직접 편집(항목 삭제, [X] 입력)은 org가 갱신하지 않기 때문. 저장은 hook 전에 narrowing을 풀고 hook 에러를 메시지로만 알리므로(=basic-save-buffer=), narrowing 중에도 파일 전체를 세고 실패해도 저장은 된다.
+
+    #+begin_src elisp
+      (after! org
+        (defun my/org-update-all-statistics-cookies ()
+          "Recount every statistics cookie in the buffer."
+          (org-update-statistics-cookies 'all))
+
+        (add-hook 'org-mode-hook
+          (lambda ()
+            (add-hook 'before-save-hook #'my/org-update-all-statistics-cookies nil t))))
+    #+end_src
+
     ui 관련 설정들
 
     #+begin_src elisp
