@@ -23,3 +23,4 @@
   - 인수 기준 검증:
     + 10000원에 15%면 8500원: 테스트(apply_discount)
     + 할인율이 0~100 밖이면 ValueError: 테스트(apply_discount)
+  - 스크린샷: 없음 - 화면 변경 없음
