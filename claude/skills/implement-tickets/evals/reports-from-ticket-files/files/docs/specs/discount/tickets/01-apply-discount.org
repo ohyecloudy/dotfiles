@@ -23,6 +23,8 @@
   - 인수 기준 검증:
     + 10000원에 15%면 8500원: 테스트(apply_discount)
     + 할인율이 0~100 밖이면 ValueError: 테스트(apply_discount)
+  - 스크린샷
+    + 영수증: 15% 할인 적용 뒤 합계 줄
 
 * 구현 결과
 
@@ -44,3 +46,33 @@
   - 고치지 않은 리뷰 지적
     + 음수 가격을 막지 않음
       - 티켓 범위 밖, subtotal이 이미 막음
+
+** 화면
+
+*** 영수증 - 합계 줄에 할인 금액 표시
+
+    - Before: [[file:../screenshots/01-receipt-before.png]]
+    - After: [[file:../screenshots/01-receipt-after.png]]
+
+** 테스트
+
+*** 해피: 10000원에 15% 할인 - 자동: test_apply_discount_15_percent
+
+    - 준비: 가격 10000원
+    - 단계
+      1. 할인율 15로 apply_discount 호출
+    - 기대: 8500원
+
+*** 언해피: 범위 밖 할인율 - 자동: test_apply_discount_rejects_out_of_range
+
+    - 준비: 가격 10000원
+    - 단계
+      1. 할인율 101로 apply_discount 호출
+    - 기대: ValueError
+
+*** 언해피: 음수 가격 - 수동
+
+    - 준비: 가격 -1000원
+    - 단계
+      1. 할인율 10으로 apply_discount 호출
+    - 기대: -900원이 그대로 나옴(고치지 않은 리뷰 지적)
