@@ -86,6 +86,7 @@
 
      - Before: [[file:<이 파일 기준 상대 경로>]]
      - After: [[file:<이 파일 기준 상대 경로>]]
+     - 프리뷰: [[file:<이 파일 기준 상대 경로>]]       <- Before/After 대신. 구현 결과 heading이 "프리뷰: ..."일 때
 
 *** 동작 - Before <짧은 값>, After <짧은 값>
 
