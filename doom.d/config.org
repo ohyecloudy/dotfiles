@@ -1490,6 +1490,29 @@
 
     이 상태에서 =org-src-preserve-indentation= 심볼에 nil이 아닌 값이 바인딩되었다면 소스 코드 블럭이 heading 본문 indentation과 상관없이 라인 앞에 붙어 있다. 원래 소스 코드의 indentation을 유지하기 때문이다. 소스 코드 블럭도 똑같이 indentation을 지키도록 =nil= 값을 바인딩한다.
 
+    inline 이미지는 =#+attr_org: :width= 가 없으면 폭 400px로 보여 준다. Doom은 =org-image-actual-width= 를 =nil= (원본 크기)로 두어 스크린샷 한 장이 화면을 다 채우기 때문. 파일을 열 때 이미지를 바로 보일지는 파일마다 =#+startup: inlineimages= 로 정한다.
+
+    세로로 긴 폰 스크린샷은 폭 400px로도 한 화면을 넘는다. org는 높이 옵션이 없어서, org가 만든 이미지에 Emacs 이미지 속성 =:max-height= 를 붙여 창 높이의 절반을 넘으면 비율을 유지한 채 줄인다. Before/After 두 장이 한 화면에 들어오게 하려고 절반으로 정했다. =org--create-inline-image= 는 org 내부 함수라 org를 올린 뒤 이미지 크기가 안 줄면 이 advice부터 본다.
+
+    #+begin_src elisp
+      (after! org
+        (setq org-image-actual-width '(400))
+
+        (defconst my/org-inline-image-max-height-ratio 0.5
+          "Fraction of the window height an inline image may occupy.")
+
+        (defun my/org-limit-inline-image-height (image)
+          "Cap IMAGE height to a fraction of the window height."
+          (when image
+            (setf (image-property image :max-height)
+                  (floor (* my/org-inline-image-max-height-ratio
+                            (window-pixel-height)))))
+          image)
+
+        (advice-add 'org--create-inline-image
+                    :filter-return #'my/org-limit-inline-image-height))
+    #+end_src
+
     #+begin_src elisp
       (after! org
         (setq org-todo-keywords
