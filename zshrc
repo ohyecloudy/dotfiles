@@ -174,3 +174,17 @@ fi
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
+
+# Keep the Mac awake (lid closed included) via an Amphetamine session.
+# usage: awake [minutes]  (default 120)
+awake() {
+    local minutes=${1:-120}
+    if [[ ! $minutes =~ '^[1-9][0-9]*$' ]]; then
+        echo "usage: awake [minutes]  (positive integer, default 120)" >&2
+        return 1
+    fi
+    osascript \
+        -e "tell application \"Amphetamine\" to start new session with options {duration:${minutes}, interval:minutes, displaySleepAllowed:true}" \
+        -e 'tell application "Amphetamine" to enable closed display mode' \
+        -e 'tell application "Amphetamine" to return "remaining=" & (session time remaining) & ", closedDisplay=" & (closed display mode enabled)'
+}
