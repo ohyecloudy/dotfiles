@@ -86,6 +86,14 @@ class Allows(unittest.TestCase):
     def test_polite_sentences_in_quote_block(self):
         self.assertIsNone(check("S1\n> 오늘은 테스트를 추가했습니다.\n>   결과는 좋았습니다.\n\n연결이 끊김 -> 수정안"))
 
+    def test_symbols_in_quote_block(self):
+        reply = KOREAN + "\n> Lean’s ahead-of-time compilation — “fast”\n\n- 번역: 빠름"
+        self.assertIsNone(check(reply))
+
+    def test_symbols_outside_quote_still_block(self):
+        reply = KOREAN + "\n> Lean’s compiler\n\n- 번역: Lean’s 컴파일러"
+        self.assertIn("non-ASCII", check(reply)["reason"])
+
     def test_second_stop_and_missing_message(self):
         self.assertIsNone(check(KOREAN + "\u2192", active=True))
         self.assertIsNone(run_hook({"hook_event_name": "Stop"}))

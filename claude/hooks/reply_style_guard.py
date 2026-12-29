@@ -35,16 +35,17 @@ MAX_EXAMPLES = 3
 POLITE_ENDING = re.compile(r"\S*(?:니다|[해에예어아세]요)(?:[.!?:]|$)", re.MULTILINE)
 # One polite sentence may be a quote; two or more mean the reply itself slipped.
 MIN_POLITE_ENDINGS_TO_BLOCK = 2
-# Quoted text (blog drafts, the user's words) keeps its own style.
+# Quoted text (blog drafts, the user's words, source quotes) keeps its own style and symbols.
 QUOTE_LINE = re.compile(r"^[ \t]*>.*$", re.MULTILINE)
 
 
 def violations(reply):
     outside_fences = FENCED_CODE.sub("", reply)
     prose = INLINE_CODE.sub("", outside_fences)
+    own_prose = QUOTE_LINE.sub("", prose)
     found = []
 
-    symbols = sorted({ch for ch in prose if ch in FORBIDDEN_SYMBOLS})
+    symbols = sorted({ch for ch in own_prose if ch in FORBIDDEN_SYMBOLS})
     if symbols:
         pairs = ", ".join(f"'{ch}' -> '{FORBIDDEN_SYMBOLS[ch]}'" for ch in symbols)
         found.append(f"non-ASCII symbols outside code: {pairs}")
@@ -57,7 +58,7 @@ def violations(reply):
     if not HANGUL.search(prose) and len(LATIN_LETTER.findall(prose)) >= MIN_LATIN_LETTERS_FOR_LANGUAGE_CHECK:
         found.append("reply is not in Korean")
 
-    polite = POLITE_ENDING.findall(QUOTE_LINE.sub("", prose))
+    polite = POLITE_ENDING.findall(own_prose)
     if len(polite) >= MIN_POLITE_ENDINGS_TO_BLOCK:
         examples = ", ".join(f'"{s}"' for s in polite[:MAX_EXAMPLES])
         found.append(f"polite sentence endings ({len(polite)}): {examples}; end sentences in noun form")
