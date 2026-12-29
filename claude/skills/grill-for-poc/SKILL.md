@@ -4,7 +4,7 @@ description: PoC(proof of concept) 착수 전 집요한 인터뷰. 검증할 질
 disable-model-invocation: true
 ---
 
-`/grilling` 세션을 진행한다. 목적은 `/poc`이 사용자 개입 없이 끝까지 달릴 수 있을 만큼 착수 조건을 굳히는 것이다.
+첫 질문 전에 Skill 도구로 `grilling` 스킬을 호출하고, 그 라운드 형식(❓/💡 블록, `Dn` 목록, `yes` = 모두 추천 수락)대로 세션을 진행한다. 이 문서는 grilling에 수렴 목표와 경계만 더한다. 목적은 `/poc`이 사용자 개입 없이 끝까지 달릴 수 있을 만큼 착수 조건을 굳히는 것이다.
 
 ## 수렴 목표
 
