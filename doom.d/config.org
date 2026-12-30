@@ -3167,42 +3167,39 @@
              :desc "Open agent-shell in project" "p" #'my/agent-shell-in-project))
     #+end_src
 
-*** agent-shell viewport file link navigation
+*** agent-shell viewport link navigation
 
-    viewport 에서 파일 링크 사이를 =]l=, =[l= 로 이동. org 의 =org-next-link=, =org-previous-link= 키와 동일.
+    viewport 에서 링크 사이를 =]l=, =[l= 로 이동. org 의 =org-next-link=, =org-previous-link= 키와 동일.
 
     #+begin_src elisp :lexical t
       (after! (evil agent-shell)
-        (defun my/agent-shell-viewport--goto-file-link (backwards)
-          "Move point to the next visible local file link, or previous if BACKWARDS."
+        (defun my/agent-shell-viewport--goto-link (backwards)
+          "Move point to the next visible rendered link, or previous if BACKWARDS."
           (if-let* ((pos (save-excursion
-                           (agent-shell-markdown--search-visible
-                            :property 'agent-shell-markdown-url
-                            ;; called with nil on runs without the property
-                            :predicate (lambda (url)
-                                         (and url (agent-shell-markdown--parse-local-link url)))
-                            :backwards backwards))))
+                           (if backwards
+                               (agent-shell-markdown--previous-visible-link)
+                             (agent-shell-markdown--next-visible-link)))))
               (goto-char pos)
-            (user-error "No %s file link" (if backwards "previous" "next"))))
+            (user-error "No %s link" (if backwards "previous" "next"))))
 
-        (defun my/agent-shell-viewport-next-file-link ()
-          "Move point to the next visible local file link."
+        (defun my/agent-shell-viewport-next-link ()
+          "Move point to the next visible rendered link."
           (interactive)
-          (my/agent-shell-viewport--goto-file-link nil))
+          (my/agent-shell-viewport--goto-link nil))
 
-        (defun my/agent-shell-viewport-previous-file-link ()
-          "Move point to the previous visible local file link."
+        (defun my/agent-shell-viewport-previous-link ()
+          "Move point to the previous visible rendered link."
           (interactive)
-          (my/agent-shell-viewport--goto-file-link t))
+          (my/agent-shell-viewport--goto-link t))
 
         (evil-define-key '(normal visual) agent-shell-viewport-view-mode-map
-          (kbd "]l") #'my/agent-shell-viewport-next-file-link
-          (kbd "[l") #'my/agent-shell-viewport-previous-file-link))
+          (kbd "]l") #'my/agent-shell-viewport-next-link
+          (kbd "[l") #'my/agent-shell-viewport-previous-link))
     #+end_src
 
-    - 렌더링된 링크는 =agent-shell-markdown-url= 텍스트 속성에 URL 보관. 이 중 =agent-shell-markdown--parse-local-link= 가 존재하는 로컬 파일로 해석하는 것만 대상 (웹 URL 제외)
+    - 렌더링된 링크(파일, 웹 URL 모두)는 =agent-shell-markdown-url= 텍스트 속성에 URL 보관. 이 속성이 붙은 링크 전부가 대상으로, 패키지의 =TAB=, =n= 이동이 멈추는 링크와 같음
     - 접힌(invisible) 영역의 링크는 건너뜀
-    - 내부 함수 =agent-shell-markdown--search-visible=, =agent-shell-markdown--parse-local-link= 사용 - 패키지 업데이트 시 깨질 수 있음
+    - 내부 함수 =agent-shell-markdown--next-visible-link=, =agent-shell-markdown--previous-visible-link= 사용 - 패키지 업데이트 시 깨질 수 있음
 
 *** agent-shell viewport jump list
 
