@@ -3020,9 +3020,12 @@
 
     session mode 기본 값을 변경
 
+    세션을 이어서 열 때 이전 대화 전체를 다시 보여 줌. CLI(=claude=)로 진행한 세션을 가져와도 대화 내용이 보이게 함
+
     #+begin_src elisp :lexical t
       (after! agent-shell
-        (setq agent-shell-anthropic-default-session-mode-id "auto"))
+        (setq agent-shell-anthropic-default-session-mode-id "auto")
+        (setopt agent-shell-session-restore-verbosity 'full))
     #+end_src
 
 *** agent-shell workaround - viewport header not refreshed on config option change
