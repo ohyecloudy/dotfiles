@@ -1771,17 +1771,18 @@
      #+end_src
 
      #+RESULTS:
+
      #+begin_example
-     {
-       "Emacs Lisp": 126668,
-       "Shell": 90476,
-       "YASnippet": 9424,
-       "Batchfile": 3991,
-       "Vim script": 2181,
-       "Python": 945,
-       "JavaScript": 719,
-       "AutoHotkey": 405
-     }
+       {
+         "Emacs Lisp": 126668,
+         "Shell": 90476,
+         "YASnippet": 9424,
+         "Batchfile": 3991,
+         "Vim script": 2181,
+         "Python": 945,
+         "JavaScript": 719,
+         "AutoHotkey": 405
+       }
      #+end_example
 
 *** org-cv
@@ -1826,7 +1827,7 @@
     org-export에서 TOC 비활성화
 
     #+begin_src elisp :lexical t
-       (setq org-export-with-toc nil)
+      (setq org-export-with-toc nil)
     #+end_src
 
     [[http://ohyecloudy.com/emacsian/2019/01/12/org-export-with-sub-superscripts/][#orgmode 익스포트 할 때, underscore가 subscripts로 바뀌는 걸 억제 - ohyecloudy.com]]
@@ -2158,8 +2159,8 @@
     google calendar 취소된 이벤트를 물어보지 않고 삭제함
 
     #+begin_src elisp :lexical t
-       (after! org-gcal
-         (setq org-gcal-remove-api-cancelled-events t))
+      (after! org-gcal
+        (setq org-gcal-remove-api-cancelled-events t))
     #+end_src
 
     지난 7일, 앞으로 14일 이벤트를 동기화. up-days가 과거, down-days가 미래 방향
@@ -2172,40 +2173,40 @@
 
 **** 시간 정보 없는 취소 일정 갱신 에러 회피
 
-    sync token으로 받은 변경분에는 취소된 반복 일정 인스턴스가 =:start=/=:end= 없이 =:status "cancelled"= 로만 들어온다. 기존 항목이면 =org-gcal--update-entry= 가 취소 처리 전에 타임스탬프부터 만들다가 =Invalid time specification= 에러를 내고, drawer가 =:END:= 없이 깨진 채 남는다. 시간 정보 없는 취소 일정은 취소 처리(삭제)만 하고 원 함수는 건너뜀
+     sync token으로 받은 변경분에는 취소된 반복 일정 인스턴스가 =:start=/=:end= 없이 =:status "cancelled"= 로만 들어온다. 기존 항목이면 =org-gcal--update-entry= 가 취소 처리 전에 타임스탬프부터 만들다가 =Invalid time specification= 에러를 내고, drawer가 =:END:= 없이 깨진 채 남는다. 시간 정보 없는 취소 일정은 취소 처리(삭제)만 하고 원 함수는 건너뜀
 
-    #+begin_src elisp :lexical t
-      (after! org-gcal
-        (defun my/org-gcal-skip-cancelled-without-time (_calendar-id event &optional _update-mode)
-          "Handle cancelled EVENT lacking start time without rebuilding its timestamp."
-          (when (and (org-gcal--event-cancelled-p event)
-                     (null (plist-get event :start)))
-            (org-back-to-heading t)
-            (org-gcal--handle-cancelled-entry)
-            t))
-        (advice-add 'org-gcal--update-entry :before-until
-                    #'my/org-gcal-skip-cancelled-without-time))
-    #+end_src
+     #+begin_src elisp :lexical t
+       (after! org-gcal
+         (defun my/org-gcal-skip-cancelled-without-time (_calendar-id event &optional _update-mode)
+           "Handle cancelled EVENT lacking start time without rebuilding its timestamp."
+           (when (and (org-gcal--event-cancelled-p event)
+                      (null (plist-get event :start)))
+             (org-back-to-heading t)
+             (org-gcal--handle-cancelled-entry)
+             t))
+         (advice-add 'org-gcal--update-entry :before-until
+                     #'my/org-gcal-skip-cancelled-without-time))
+     #+end_src
 
 **** full sync에서도 취소된 일정 받기
 
-    sync token 만료(=org-gcal-down-days= 경과) 또는 HTTP 410이면 =timeMin=/=timeMax= 로 full sync를 한다. 이때 =singleEvents=True= 에 =showDeleted= 가 없으면 Calendar API가 취소된 인스턴스를 아예 안 돌려줘서, 마지막 incremental sync 이후 삭제된 일정은 로컬에 영원히 남는다. 이벤트 목록 요청에 =showDeleted=True= 를 붙여 full sync에서도 취소 인스턴스를 받아 기존 항목을 삭제하게 함. 로컬에 없는 취소 일정은 =org-gcal--sync-handle-events= 가 무시하므로 새로 생기지 않음
+     sync token 만료(=org-gcal-down-days= 경과) 또는 HTTP 410이면 =timeMin=/=timeMax= 로 full sync를 한다. 이때 =singleEvents=True= 에 =showDeleted= 가 없으면 Calendar API가 취소된 인스턴스를 아예 안 돌려줘서, 마지막 incremental sync 이후 삭제된 일정은 로컬에 영원히 남는다. 이벤트 목록 요청에 =showDeleted=True= 를 붙여 full sync에서도 취소 인스턴스를 받아 기존 항목을 삭제하게 함. 로컬에 없는 취소 일정은 =org-gcal--sync-handle-events= 가 무시하므로 새로 생기지 않음
 
-    #+begin_src elisp :lexical t
-      (after! org-gcal
-        (defun my/org-gcal-request-show-deleted (orig-fn &rest args)
-          "Call ORIG-FN with ARGS, adding showDeleted to the events request."
-          (let ((request-fn (symbol-function 'request-deferred)))
-            (cl-letf (((symbol-function 'request-deferred)
-                       (lambda (url &rest settings)
-                         (apply request-fn url
-                                (plist-put settings :params
-                                           (cons '("showDeleted" . "True")
-                                                 (plist-get settings :params)))))))
-              (apply orig-fn args))))
-        (advice-add 'org-gcal--sync-request-events :around
-                    #'my/org-gcal-request-show-deleted))
-    #+end_src
+     #+begin_src elisp :lexical t
+       (after! org-gcal
+         (defun my/org-gcal-request-show-deleted (orig-fn &rest args)
+           "Call ORIG-FN with ARGS, adding showDeleted to the events request."
+           (let ((request-fn (symbol-function 'request-deferred)))
+             (cl-letf (((symbol-function 'request-deferred)
+                        (lambda (url &rest settings)
+                          (apply request-fn url
+                                 (plist-put settings :params
+                                            (cons '("showDeleted" . "True")
+                                                  (plist-get settings :params)))))))
+               (apply orig-fn args))))
+         (advice-add 'org-gcal--sync-request-events :around
+                     #'my/org-gcal-request-show-deleted))
+     #+end_src
 
 ** doom-modeline
 
@@ -2389,7 +2390,7 @@
     #+end_src
 
     - =gF= (=evil-find-file-at-point-with-line=)로 파일 이동 후 =C-o= 로 원래 위치에 복귀되게 한다
-    - =gf= (=+lookup/file=)는 내부에서 =better-jumper-set-jump=를 호출해 점프를 기록
+    - =gf= (=+lookup/file=)는 내부에서 =better-jumper-set-jump= 를 호출해 점프를 기록
     - =gF= 는 어디서도 기록하지 않아 jump list에 안 남는다
 
 *** MSYS 경로 (windows)
@@ -2526,15 +2527,15 @@
 
 *** consult-dir jump-file - fd 사용
 
-   미니버퍼 =C-x C-j= (=consult-dir-jump-file=)는 기본으로 =consult-find= 를 호출. Windows에는 셸 글롭 확장이 없어 MSYS =find= 가 인자를 자체 확장하고, Emacs는 공백 없는 인자를 따옴표 없이 넘기므로 =consult-find-args= 의 =*/.[A-Za-z]*= 패턴이 실제 경로(=ContentTool/.idea= 등)로 펼쳐져 =paths must precede expression= 에러 발생. 네이티브 바이너리 =fd= 로 대체
+    미니버퍼 =C-x C-j= (=consult-dir-jump-file=)는 기본으로 =consult-find= 를 호출. Windows에는 셸 글롭 확장이 없어 MSYS =find= 가 인자를 자체 확장하고, Emacs는 공백 없는 인자를 따옴표 없이 넘기므로 =consult-find-args= 의 =*/.[A-Za-z]*= 패턴이 실제 경로(=ContentTool/.idea= 등)로 펼쳐져 =paths must precede expression= 에러 발생. 네이티브 바이너리 =fd= 로 대체
 
-   #+begin_src elisp
-     (when IS-WINDOWS
-       (after! consult-dir
-         (setq consult-dir-jump-file-command #'consult-fd)
-         )
-       )
-   #+end_src
+    #+begin_src elisp
+      (when IS-WINDOWS
+        (after! consult-dir
+          (setq consult-dir-jump-file-command #'consult-fd)
+          )
+        )
+    #+end_src
 
 ** vertico
 
@@ -2592,17 +2593,17 @@
 
 ** atomic-chrome
 
-    #+begin_src elisp :tangle packages.el
-      (package! atomic-chrome)
-    #+end_src
+   #+begin_src elisp :tangle packages.el
+     (package! atomic-chrome)
+   #+end_src
 
-    #+begin_src elisp :lexical t
-      (atomic-chrome-start-server)
-    #+end_src
+   #+begin_src elisp :lexical t
+     (atomic-chrome-start-server)
+   #+end_src
 
-    웹브라우저 textarea를 emacs로 편집할 수 있게 해준다. [[https://chrome.google.com/webstore/detail/ghosttext/godiecgffnchndlihlpaajjcplehddca/related][GhostText 크롬 확장]]을 설치해야 한다. 크롬뿐만 아니라 거의 대부분의 웹브라우저를 다 지원한다. 웹브라우저 확장과 통신할 [[https://github.com/alpha22jp/atomic-chrome][atomic-chrome]] 패키지를 설치한다.
+   웹브라우저 textarea를 emacs로 편집할 수 있게 해준다. [[https://chrome.google.com/webstore/detail/ghosttext/godiecgffnchndlihlpaajjcplehddca/related][GhostText 크롬 확장]]을 설치해야 한다. 크롬뿐만 아니라 거의 대부분의 웹브라우저를 다 지원한다. 웹브라우저 확장과 통신할 [[https://github.com/alpha22jp/atomic-chrome][atomic-chrome]] 패키지를 설치한다.
 
-    GhostText 홈페이지: [[https://ghosttext.fregante.com/][GhostText — Use your text editor in the browser - ghosttext.fregante.com]]
+   GhostText 홈페이지: [[https://ghosttext.fregante.com/][GhostText — Use your text editor in the browser - ghosttext.fregante.com]]
 
 ** org-ai
 
@@ -2879,100 +2880,100 @@
 
 *** agent-shell agent picker
 
-   agent picker 후보 지정. 후보가 하나면 picker 없이 바로 사용, 여러 개면 첫 번째를 preselect한 picker 표시
+    agent picker 후보 지정. 후보가 하나면 picker 없이 바로 사용, 여러 개면 첫 번째를 preselect한 picker 표시
 
-   - 기본은 Claude Code만. 회사처럼 다른 agent도 쓰는 머신은 =config.local.el= 에서 다시 호출
+    - 기본은 Claude Code만. 회사처럼 다른 agent도 쓰는 머신은 =config.local.el= 에서 다시 호출
 
-   #+begin_src elisp :lexical t
-     (defun my/agent-shell-use-agents (makers)
-       "Limit the agent picker to MAKERS, preferring the first one.
-     MAKERS is a non-empty list of `agent-shell-*-make-*-config' functions.
-     With a single maker the picker is skipped."
-       (unless makers
-         (user-error "my/agent-shell-use-agents: MAKERS is empty"))
-       (let ((first-id (map-elt (funcall (car makers)) :identifier)))
-         (setq agent-shell-agent-configs makers
-               agent-shell-preferred-agent-config
-               (if (cdr makers) (cons 'preselect first-id) first-id))))
+    #+begin_src elisp :lexical t
+      (defun my/agent-shell-use-agents (makers)
+        "Limit the agent picker to MAKERS, preferring the first one.
+      MAKERS is a non-empty list of `agent-shell-*-make-*-config' functions.
+      With a single maker the picker is skipped."
+        (unless makers
+          (user-error "my/agent-shell-use-agents: MAKERS is empty"))
+        (let ((first-id (map-elt (funcall (car makers)) :identifier)))
+          (setq agent-shell-agent-configs makers
+                agent-shell-preferred-agent-config
+                (if (cdr makers) (cons 'preselect first-id) first-id))))
 
-     (after! agent-shell
-       (my/agent-shell-use-agents
-        (list #'agent-shell-anthropic-make-claude-code-config)))
-   #+end_src
+      (after! agent-shell
+        (my/agent-shell-use-agents
+         (list #'agent-shell-anthropic-make-claude-code-config)))
+    #+end_src
 
 *** agent-shell rate limit indicator
 
-   Claude 구독 rate limit(5시간, 주간) 사용률을 헤더에 상시 표시. =/usage= 를 매번 치지 않기 위함. 예) =5h 34% (2h13m) 7d 21% (3d4h)= - 괄호 안은 리셋까지 남은 시간. 헤더가 =usage_update= 때만 다시 그려지므로 남은 시간도 마지막 턴 기준. cost 는 불필요해서 cost 지시자 자리를 rate limit 으로 대체.
+    Claude 구독 rate limit(5시간, 주간) 사용률을 헤더에 상시 표시. =/usage= 를 매번 치지 않기 위함. 예) =5h 34% (2h13m) 7d 21% (3d4h)= - 괄호 안은 리셋까지 남은 시간. 헤더가 =usage_update= 때만 다시 그려지므로 남은 시간도 마지막 턴 기준. cost 는 불필요해서 cost 지시자 자리를 rate limit 으로 대체.
 
-   =claude-agent-acp= 가 =rate_limit_event= 를 =usage_update= 의 =_meta._claude/rateLimit= 로 전달하지만 agent-shell 은 이를 버림. =unifiedWindows= 에 모든 윈도우의 utilization(0-1)과 resetsAt(epoch 초)이 들어 있어서 이것만 저장. 계정 단위 값이라 전역 변수에 보관.
+    =claude-agent-acp= 가 =rate_limit_event= 를 =usage_update= 의 =_meta._claude/rateLimit= 로 전달하지만 agent-shell 은 이를 버림. =unifiedWindows= 에 모든 윈도우의 utilization(0-1)과 resetsAt(epoch 초)이 들어 있어서 이것만 저장. 계정 단위 값이라 전역 변수에 보관.
 
-   내부 함수 =agent-shell--update-usage-from-notification=, =agent-shell--cost-indicator= 에 advice - 패키지 업데이트 시 깨질 수 있음. 헤더 갱신은 =usage_update= 처리 후 agent-shell 이 직접 수행
+    내부 함수 =agent-shell--update-usage-from-notification=, =agent-shell--cost-indicator= 에 advice - 패키지 업데이트 시 깨질 수 있음. 헤더 갱신은 =usage_update= 처리 후 agent-shell 이 직접 수행
 
-   #+begin_src elisp :lexical t
-     (after! agent-shell
-       (defconst my/agent-shell-rate-limit-labels
-         '((five_hour . "5h") (seven_day . "7d"))
-         "Rate limit windows shown in the header, in display order.")
+    #+begin_src elisp :lexical t
+      (after! agent-shell
+        (defconst my/agent-shell-rate-limit-labels
+          '((five_hour . "5h") (seven_day . "7d"))
+          "Rate limit windows shown in the header, in display order.")
 
-       (defconst my/agent-shell-rate-limit-warning-ratio 0.8
-         "Utilization ratio at which a window is highlighted as a warning.")
+        (defconst my/agent-shell-rate-limit-warning-ratio 0.8
+          "Utilization ratio at which a window is highlighted as a warning.")
 
-       (defvar my/agent-shell-rate-limit-windows nil
-         "Latest Claude `unifiedWindows' alist reported by the ACP adapter.")
+        (defvar my/agent-shell-rate-limit-windows nil
+          "Latest Claude `unifiedWindows' alist reported by the ACP adapter.")
 
-       (defun my/agent-shell-save-rate-limit (&rest args)
-         "Store rate limit windows from the usage_update in ARGS."
-         (when-let* ((update (plist-get args :acp-update))
-                     (windows (map-nested-elt
-                               update '(_meta _claude/rateLimit unifiedWindows))))
-           (setq my/agent-shell-rate-limit-windows windows)))
+        (defun my/agent-shell-save-rate-limit (&rest args)
+          "Store rate limit windows from the usage_update in ARGS."
+          (when-let* ((update (plist-get args :acp-update))
+                      (windows (map-nested-elt
+                                update '(_meta _claude/rateLimit unifiedWindows))))
+            (setq my/agent-shell-rate-limit-windows windows)))
 
-       (defun my/agent-shell-rate-limit-remaining (reset)
-         "Return time left until epoch seconds RESET as \"3d4h\", \"2h13m\" or \"7m\"."
-         (let* ((minute 60)
-                (hour (* 60 minute))
-                (day (* 24 hour))
-                (seconds (max 0 (- reset (float-time))))
-                (days (floor seconds day))
-                (hours (floor (mod seconds day) hour))
-                (minutes (floor (mod seconds hour) minute)))
-           (cond ((> days 0) (format "%dd%dh" days hours))
-                 ((> hours 0) (format "%dh%dm" hours minutes))
-                 (t (format "%dm" minutes)))))
+        (defun my/agent-shell-rate-limit-remaining (reset)
+          "Return time left until epoch seconds RESET as \"3d4h\", \"2h13m\" or \"7m\"."
+          (let* ((minute 60)
+                 (hour (* 60 minute))
+                 (day (* 24 hour))
+                 (seconds (max 0 (- reset (float-time))))
+                 (days (floor seconds day))
+                 (hours (floor (mod seconds day) hour))
+                 (minutes (floor (mod seconds hour) minute)))
+            (cond ((> days 0) (format "%dd%dh" days hours))
+                  ((> hours 0) (format "%dh%dm" hours minutes))
+                  (t (format "%dm" minutes)))))
 
-       (defun my/agent-shell-rate-limit-indicator ()
-         "Return \"5h 34% (2h13m) 7d 21% (3d4h)\" for the header, or nil before any event."
-         (let (parts (warn nil))
-           (pcase-dolist (`(,key . ,label) my/agent-shell-rate-limit-labels)
-             (when-let* ((window (map-elt my/agent-shell-rate-limit-windows key))
-                         (ratio (map-elt window 'utilization)))
-               (when (>= ratio my/agent-shell-rate-limit-warning-ratio)
-                 (setq warn t))
-               (push (concat (format "%s %d%%" label (round (* 100 ratio)))
-                             (when-let* ((reset (map-elt window 'resetsAt)))
-                               (format " (%s)"
-                                       (my/agent-shell-rate-limit-remaining reset))))
-                     parts)))
-           (when parts
-             (propertize
-              (string-join (nreverse parts) " ")
-              'face (if warn 'warning 'agent-shell-secondary)
-              'help-echo
-              (mapconcat
-               (pcase-lambda (`(,key . ,label))
-                 (if-let* ((reset (map-nested-elt
-                                   my/agent-shell-rate-limit-windows
-                                   (list key 'resetsAt))))
-                     (format "%s resets %s" label
-                             (format-time-string "%m-%d %H:%M" reset))
-                   ""))
-               my/agent-shell-rate-limit-labels "\n")))))
+        (defun my/agent-shell-rate-limit-indicator ()
+          "Return \"5h 34% (2h13m) 7d 21% (3d4h)\" for the header, or nil before any event."
+          (let (parts (warn nil))
+            (pcase-dolist (`(,key . ,label) my/agent-shell-rate-limit-labels)
+              (when-let* ((window (map-elt my/agent-shell-rate-limit-windows key))
+                          (ratio (map-elt window 'utilization)))
+                (when (>= ratio my/agent-shell-rate-limit-warning-ratio)
+                  (setq warn t))
+                (push (concat (format "%s %d%%" label (round (* 100 ratio)))
+                              (when-let* ((reset (map-elt window 'resetsAt)))
+                                (format " (%s)"
+                                        (my/agent-shell-rate-limit-remaining reset))))
+                      parts)))
+            (when parts
+              (propertize
+               (string-join (nreverse parts) " ")
+               'face (if warn 'warning 'agent-shell-secondary)
+               'help-echo
+               (mapconcat
+                (pcase-lambda (`(,key . ,label))
+                  (if-let* ((reset (map-nested-elt
+                                    my/agent-shell-rate-limit-windows
+                                    (list key 'resetsAt))))
+                      (format "%s resets %s" label
+                              (format-time-string "%m-%d %H:%M" reset))
+                    ""))
+                my/agent-shell-rate-limit-labels "\n")))))
 
-       (advice-add 'agent-shell--update-usage-from-notification
-                   :after #'my/agent-shell-save-rate-limit)
-       (advice-add 'agent-shell--cost-indicator
-                   :override #'my/agent-shell-rate-limit-indicator))
-   #+end_src
+        (advice-add 'agent-shell--update-usage-from-notification
+                    :after #'my/agent-shell-save-rate-limit)
+        (advice-add 'agent-shell--cost-indicator
+                    :override #'my/agent-shell-rate-limit-indicator))
+    #+end_src
 
 *** agent-shell context sources
 
@@ -3059,200 +3060,200 @@
 
 *** agent-shell keybindings
 
-   #+begin_src elisp :lexical t
-     (after! (evil agent-shell)
-       (evil-define-key '(normal visual) agent-shell-viewport-view-mode-map
-         ;; evil-collection 이 gF 를 agent-shell-viewport-fork 로 덮어써서 evil 기본값 복구
-         (kbd "gF") #'evil-find-file-at-point-with-line
-         ;; normal에만 바인딩되어 있어서 visual에도 바인딩
-         (kbd "gr") #'agent-shell-viewport-reply
-         ;; 읽던 위치에서 permission 버튼 줄로 바로 이동해 y/n/! 응답
-         (kbd "gp") #'agent-shell-jump-to-latest-permission-button-row
-         )
-       ;; view-mode 의 [[(이전 페이지)와 맞춤. ]] 로 다시 compose 복귀
-       (evil-define-key 'normal agent-shell-viewport-edit-mode-map
-         (kbd "[[") #'agent-shell-viewport-compose-peek-last)
-       )
-   #+end_src
+    #+begin_src elisp :lexical t
+      (after! (evil agent-shell)
+        (evil-define-key '(normal visual) agent-shell-viewport-view-mode-map
+          ;; evil-collection 이 gF 를 agent-shell-viewport-fork 로 덮어써서 evil 기본값 복구
+          (kbd "gF") #'evil-find-file-at-point-with-line
+          ;; normal에만 바인딩되어 있어서 visual에도 바인딩
+          (kbd "gr") #'agent-shell-viewport-reply
+          ;; 읽던 위치에서 permission 버튼 줄로 바로 이동해 y/n/! 응답
+          (kbd "gp") #'agent-shell-jump-to-latest-permission-button-row
+          )
+        ;; view-mode 의 [[(이전 페이지)와 맞춤. ]] 로 다시 compose 복귀
+        (evil-define-key 'normal agent-shell-viewport-edit-mode-map
+          (kbd "[[") #'agent-shell-viewport-compose-peek-last)
+        )
+    #+end_src
 
 *** agent-shell viewport UTF-8 check
 
-   compose 내용을 전송(=C-c C-c= 등) 전에 UTF-8로 온전히 인코딩되는지 검사. 실패하면 해당 문자로 이동하고 전송 중단
+    compose 내용을 전송(=C-c C-c= 등) 전에 UTF-8로 온전히 인코딩되는지 검사. 실패하면 해당 문자로 이동하고 전송 중단
 
-   - 대상은 유니코드 범위(=max-char t=) 밖 문자. raw byte(=\352= 처럼 보이는 문자)도 여기 포함
-     + raw byte는 =utf-8= 이 에러 없이 바이트 그대로 써서 깨진 UTF-8이 됨. =unencodable-char-position= 으로는 못 잡음
-   - 모든 전송 경로(=-override=, prefix 인자 포함)가 =agent-shell-viewport-compose-send= 를 거쳐서 여기에 =:before= advice
+    - 대상은 유니코드 범위(=max-char t=) 밖 문자. raw byte(=\352= 처럼 보이는 문자)도 여기 포함
+      + raw byte는 =utf-8= 이 에러 없이 바이트 그대로 써서 깨진 UTF-8이 됨. =unencodable-char-position= 으로는 못 잡음
+    - 모든 전송 경로(=-override=, prefix 인자 포함)가 =agent-shell-viewport-compose-send= 를 거쳐서 여기에 =:before= advice
 
-   #+begin_src elisp :lexical t
-     (after! agent-shell
-       (defun my/agent-shell-non-utf-8-position (beg end)
-         "Return the first position in BEG..END not encodable as valid UTF-8, or nil."
-         (save-excursion
-           (goto-char beg)
-           (catch 'found
-             (while (< (point) end)
-               (when (> (char-after) (max-char t))
-                 (throw 'found (point)))
-               (forward-char))
-             nil)))
+    #+begin_src elisp :lexical t
+      (after! agent-shell
+        (defun my/agent-shell-non-utf-8-position (beg end)
+          "Return the first position in BEG..END not encodable as valid UTF-8, or nil."
+          (save-excursion
+            (goto-char beg)
+            (catch 'found
+              (while (< (point) end)
+                (when (> (char-after) (max-char t))
+                  (throw 'found (point)))
+                (forward-char))
+              nil)))
 
-       (defun my/agent-shell-viewport-check-utf-8 (&rest _)
-         "Signal `user-error' at the first char of the compose buffer UTF-8 cannot encode."
-         (when-let* ((pos (my/agent-shell-non-utf-8-position (point-min) (point-max))))
-           (let ((ch (char-after pos)))
-             (goto-char pos)
-             (user-error "Cannot encode %s as UTF-8 at line %d"
-                         (if (eq (char-charset ch) 'eight-bit)
-                             (format "raw byte \\%o" (multibyte-char-to-unibyte ch))
-                           (format "char #x%X" ch))
-                         (line-number-at-pos pos)))))
+        (defun my/agent-shell-viewport-check-utf-8 (&rest _)
+          "Signal `user-error' at the first char of the compose buffer UTF-8 cannot encode."
+          (when-let* ((pos (my/agent-shell-non-utf-8-position (point-min) (point-max))))
+            (let ((ch (char-after pos)))
+              (goto-char pos)
+              (user-error "Cannot encode %s as UTF-8 at line %d"
+                          (if (eq (char-charset ch) 'eight-bit)
+                              (format "raw byte \\%o" (multibyte-char-to-unibyte ch))
+                            (format "char #x%X" ch))
+                          (line-number-at-pos pos)))))
 
-       (advice-add 'agent-shell-viewport-compose-send
-                   :before #'my/agent-shell-viewport-check-utf-8))
-   #+end_src
+        (advice-add 'agent-shell-viewport-compose-send
+                    :before #'my/agent-shell-viewport-check-utf-8))
+    #+end_src
 
 *** agent-shell leader keybindings
 
-   Doom =:tools llm= 모듈(gptel)의 =SPC o l= 바인딩을 참고해서 같은 키에 같은 역할의 agent-shell 명령 배치. =llm= 모듈은 =init.el= 에서 비활성화
+    Doom =:tools llm= 모듈(gptel)의 =SPC o l= 바인딩을 참고해서 같은 키에 같은 역할의 agent-shell 명령 배치. =llm= 모듈은 =init.el= 에서 비활성화
 
-   - =a= - =gptel-add= 대응. region, 에러, 현재 파일을 프롬프트에 삽입 (제출은 안 함)
-   - =r= - 같은 프로젝트에서 셸을 재시작해 대화 초기화. 셸/viewport 버퍼에서 호출
-   - =t= - 소스 버퍼에서 셸 창을 닫거나 다시 띄움. =l= 은 셸 밖에서 호출 시 포커스 이동
-   - =A= - =a= 의 셸 선택 버전. 전용 명령이 없어서 =agent-shell-send-dwim= 의 =C-u C-u= 동작을 래핑
+    - =a= - =gptel-add= 대응. region, 에러, 현재 파일을 프롬프트에 삽입 (제출은 안 함)
+    - =r= - 같은 프로젝트에서 셸을 재시작해 대화 초기화. 셸/viewport 버퍼에서 호출
+    - =t= - 소스 버퍼에서 셸 창을 닫거나 다시 띄움. =l= 은 셸 밖에서 호출 시 포커스 이동
+    - =A= - =a= 의 셸 선택 버전. 전용 명령이 없어서 =agent-shell-send-dwim= 의 =C-u C-u= 동작을 래핑
 
-   #+begin_src elisp :lexical t
-     (defun my/agent-shell-send-dwim-to ()
-       "Like `agent-shell-send-dwim' but prompt for which shell to use."
-       (interactive)
-       ;; C-u C-u prefix makes `agent-shell-send-dwim' prompt for an existing shell
-       (agent-shell-send-dwim '(16)))
+    #+begin_src elisp :lexical t
+      (defun my/agent-shell-send-dwim-to ()
+        "Like `agent-shell-send-dwim' but prompt for which shell to use."
+        (interactive)
+        ;; C-u C-u prefix makes `agent-shell-send-dwim' prompt for an existing shell
+        (agent-shell-send-dwim '(16)))
 
-     (map! :leader
-           (:prefix ("o l" . "agent-shell")
-            :desc "Send dwim (region/error/file)" "a" #'agent-shell-send-dwim
-            :desc "Send dwim to shell"            "A" #'my/agent-shell-send-dwim-to
-            :desc "Switch agent-shell buffer"     "b" #'agent-shell-switch-buffer
-            :desc "Send file"                     "f" #'agent-shell-send-file
-            :desc "Send other file"               "F" #'agent-shell-send-other-file
-            :desc "Open agent-shell"              "l" #'agent-shell
-            :desc "New shell"                     "L" #'agent-shell-new-shell
-            :desc "Menu"                          "m" #'agent-shell-help-menu
-            :desc "Restart shell"                 "r" #'agent-shell-restart
-            :desc "Toggle"                        "t" #'agent-shell-toggle))
-   #+end_src
+      (map! :leader
+            (:prefix ("o l" . "agent-shell")
+             :desc "Send dwim (region/error/file)" "a" #'agent-shell-send-dwim
+             :desc "Send dwim to shell"            "A" #'my/agent-shell-send-dwim-to
+             :desc "Switch agent-shell buffer"     "b" #'agent-shell-switch-buffer
+             :desc "Send file"                     "f" #'agent-shell-send-file
+             :desc "Send other file"               "F" #'agent-shell-send-other-file
+             :desc "Open agent-shell"              "l" #'agent-shell
+             :desc "New shell"                     "L" #'agent-shell-new-shell
+             :desc "Menu"                          "m" #'agent-shell-help-menu
+             :desc "Restart shell"                 "r" #'agent-shell-restart
+             :desc "Toggle"                        "t" #'agent-shell-toggle))
+    #+end_src
 
 *** agent-shell open in project
 
-   파일을 열지 않고 프로젝트를 고르면 바로 그 루트에서 agent-shell 을 엶 (=SPC o l p=). =SPC u= 를 붙이면 새 셸.
+    파일을 열지 않고 프로젝트를 고르면 바로 그 루트에서 agent-shell 을 엶 (=SPC o l p=). =SPC u= 를 붙이면 새 셸.
 
-   - =projectile-switch-project= 를 그대로 써서 후보 목록, dir-locals 가 =SPC p p= 와 같음
-   - 액션이 임시 버퍼에서 실행되므로 셸/viewport 버퍼에서 호출해도 고른 프로젝트 셸이 열림. 현재 파일이 셸 입력에 첨부되지 않음
-   - prefix 인자는 =projectile-switch-project= 에 넘기면 =projectile-dispatch= 메뉴가 뜨므로 이 명령이 직접 받아 =agent-shell= 에만 전달
-   - 현재 프로젝트는 후보에서 빠짐 (=projectile-current-project-on-switch=). 현재 프로젝트는 =SPC o l l= 사용
+    - =projectile-switch-project= 를 그대로 써서 후보 목록, dir-locals 가 =SPC p p= 와 같음
+    - 액션이 임시 버퍼에서 실행되므로 셸/viewport 버퍼에서 호출해도 고른 프로젝트 셸이 열림. 현재 파일이 셸 입력에 첨부되지 않음
+    - prefix 인자는 =projectile-switch-project= 에 넘기면 =projectile-dispatch= 메뉴가 뜨므로 이 명령이 직접 받아 =agent-shell= 에만 전달
+    - 현재 프로젝트는 후보에서 빠짐 (=projectile-current-project-on-switch=). 현재 프로젝트는 =SPC o l l= 사용
 
-   #+begin_src elisp :lexical t
-     (defvar projectile-switch-project-action)
+    #+begin_src elisp :lexical t
+      (defvar projectile-switch-project-action)
 
-     (defun my/agent-shell-in-project (&optional new-shell)
-       "Pick a known project and open its agent-shell.
-     With prefix arg NEW-SHELL, always start a new shell."
-       (interactive "P")
-       (let ((projectile-switch-project-action
-              (lambda () (agent-shell (when new-shell '(4))))))
-         (projectile-switch-project)))
+      (defun my/agent-shell-in-project (&optional new-shell)
+        "Pick a known project and open its agent-shell.
+      With prefix arg NEW-SHELL, always start a new shell."
+        (interactive "P")
+        (let ((projectile-switch-project-action
+               (lambda () (agent-shell (when new-shell '(4))))))
+          (projectile-switch-project)))
 
-     (map! :leader
-           (:prefix "o l"
-            :desc "Open agent-shell in project" "p" #'my/agent-shell-in-project))
-   #+end_src
+      (map! :leader
+            (:prefix "o l"
+             :desc "Open agent-shell in project" "p" #'my/agent-shell-in-project))
+    #+end_src
 
 *** agent-shell viewport file link navigation
 
-   viewport 에서 파일 링크 사이를 =]l=, =[l= 로 이동. org 의 =org-next-link=, =org-previous-link= 키와 동일.
+    viewport 에서 파일 링크 사이를 =]l=, =[l= 로 이동. org 의 =org-next-link=, =org-previous-link= 키와 동일.
 
-   #+begin_src elisp :lexical t
-     (after! (evil agent-shell)
-       (defun my/agent-shell-viewport--goto-file-link (backwards)
-         "Move point to the next visible local file link, or previous if BACKWARDS."
-         (if-let* ((pos (save-excursion
-                          (agent-shell-markdown--search-visible
-                           :property 'agent-shell-markdown-url
-                           ;; called with nil on runs without the property
-                           :predicate (lambda (url)
-                                        (and url (agent-shell-markdown--parse-local-link url)))
-                           :backwards backwards))))
-             (goto-char pos)
-           (user-error "No %s file link" (if backwards "previous" "next"))))
+    #+begin_src elisp :lexical t
+      (after! (evil agent-shell)
+        (defun my/agent-shell-viewport--goto-file-link (backwards)
+          "Move point to the next visible local file link, or previous if BACKWARDS."
+          (if-let* ((pos (save-excursion
+                           (agent-shell-markdown--search-visible
+                            :property 'agent-shell-markdown-url
+                            ;; called with nil on runs without the property
+                            :predicate (lambda (url)
+                                         (and url (agent-shell-markdown--parse-local-link url)))
+                            :backwards backwards))))
+              (goto-char pos)
+            (user-error "No %s file link" (if backwards "previous" "next"))))
 
-       (defun my/agent-shell-viewport-next-file-link ()
-         "Move point to the next visible local file link."
-         (interactive)
-         (my/agent-shell-viewport--goto-file-link nil))
+        (defun my/agent-shell-viewport-next-file-link ()
+          "Move point to the next visible local file link."
+          (interactive)
+          (my/agent-shell-viewport--goto-file-link nil))
 
-       (defun my/agent-shell-viewport-previous-file-link ()
-         "Move point to the previous visible local file link."
-         (interactive)
-         (my/agent-shell-viewport--goto-file-link t))
+        (defun my/agent-shell-viewport-previous-file-link ()
+          "Move point to the previous visible local file link."
+          (interactive)
+          (my/agent-shell-viewport--goto-file-link t))
 
-       (evil-define-key '(normal visual) agent-shell-viewport-view-mode-map
-         (kbd "]l") #'my/agent-shell-viewport-next-file-link
-         (kbd "[l") #'my/agent-shell-viewport-previous-file-link))
-   #+end_src
+        (evil-define-key '(normal visual) agent-shell-viewport-view-mode-map
+          (kbd "]l") #'my/agent-shell-viewport-next-file-link
+          (kbd "[l") #'my/agent-shell-viewport-previous-file-link))
+    #+end_src
 
-   - 렌더링된 링크는 =agent-shell-markdown-url= 텍스트 속성에 URL 보관. 이 중 =agent-shell-markdown--parse-local-link= 가 존재하는 로컬 파일로 해석하는 것만 대상 (웹 URL 제외)
-   - 접힌(invisible) 영역의 링크는 건너뜀
-   - 내부 함수 =agent-shell-markdown--search-visible=, =agent-shell-markdown--parse-local-link= 사용 - 패키지 업데이트 시 깨질 수 있음
+    - 렌더링된 링크는 =agent-shell-markdown-url= 텍스트 속성에 URL 보관. 이 중 =agent-shell-markdown--parse-local-link= 가 존재하는 로컬 파일로 해석하는 것만 대상 (웹 URL 제외)
+    - 접힌(invisible) 영역의 링크는 건너뜀
+    - 내부 함수 =agent-shell-markdown--search-visible=, =agent-shell-markdown--parse-local-link= 사용 - 패키지 업데이트 시 깨질 수 있음
 
 *** agent-shell viewport jump list
 
-   viewport 에서 =gF= 로 파일 이동 후 =C-o= 로 viewport 복귀되게 한다.
+    viewport 에서 =gF= 로 파일 이동 후 =C-o= 로 viewport 복귀되게 한다.
 
-   #+begin_src elisp :lexical t
-     (after! (better-jumper agent-shell)
-       (setq better-jumper--buffer-targets
-             (concat better-jumper--buffer-targets
-                     "\\|" (regexp-quote agent-shell-viewport--suffix) "\\'")))
-   #+end_src
+    #+begin_src elisp :lexical t
+      (after! (better-jumper agent-shell)
+        (setq better-jumper--buffer-targets
+              (concat better-jumper--buffer-targets
+                      "\\|" (regexp-quote agent-shell-viewport--suffix) "\\'")))
+    #+end_src
 
-   - better-jumper 는 =buffer-file-name= 이 있거나 이름이 =better-jumper--buffer-targets= (기본 =*scratch*=, =*new*=)에 매칭되는 버퍼만 jump list에 기록
-   - viewport 버퍼(=... [viewport]=)는 파일 없는 버퍼라 =gF= 직전 위치가 기록 안 됨
-   - 내부 변수 =better-jumper--buffer-targets=, =agent-shell-viewport--suffix= 사용 - 패키지 업데이트 시 깨질 수 있음
+    - better-jumper 는 =buffer-file-name= 이 있거나 이름이 =better-jumper--buffer-targets= (기본 =*scratch*=, =*new*=)에 매칭되는 버퍼만 jump list에 기록
+    - viewport 버퍼(=... [viewport]=)는 파일 없는 버퍼라 =gF= 직전 위치가 기록 안 됨
+    - 내부 변수 =better-jumper--buffer-targets=, =agent-shell-viewport--suffix= 사용 - 패키지 업데이트 시 깨질 수 있음
 
 *** agent-shell embark
 
-   파일 검색 중 =embark-act= 로 고른 파일을 agent-shell 로 전송.
+    파일 검색 중 =embark-act= 로 고른 파일을 agent-shell 로 전송.
 
-   =org-roam-node-find= 후보는 completion category 가 =org-roam-node= 라서 =embark-file-map= 이 안 걸림. embark 에 이 category 용 키맵이 없어서 직접 만들고, 후보 문자열의 =node= text property(org-roam 이 붙임)로 노드 파일을 찾아 같은 함수로 전송.
+    =org-roam-node-find= 후보는 completion category 가 =org-roam-node= 라서 =embark-file-map= 이 안 걸림. embark 에 이 category 용 키맵이 없어서 직접 만들고, 후보 문자열의 =node= text property(org-roam 이 붙임)로 노드 파일을 찾아 같은 함수로 전송.
 
-   #+begin_src elisp :lexical t
-     (after! (embark agent-shell)
-       (defun my/agent-shell-embark-send-file (file)
-         "Send FILE to an agent-shell, prompting for which shell to use.
-     Intended as an `embark-file-map' action."
-         (with-current-buffer (find-file-noselect file)
-           ;; buffer-file-name 이 설정돼 있어 agent-shell-send-file 이 이 파일을 전송.
-           ;; 두 번째 인자 t = pick-shell (send-file-to 와 동일하게 shell 선택 프롬프트).
-           (agent-shell-send-file nil t)))
+    #+begin_src elisp :lexical t
+      (after! (embark agent-shell)
+        (defun my/agent-shell-embark-send-file (file)
+          "Send FILE to an agent-shell, prompting for which shell to use.
+      Intended as an `embark-file-map' action."
+          (with-current-buffer (find-file-noselect file)
+            ;; buffer-file-name 이 설정돼 있어 agent-shell-send-file 이 이 파일을 전송.
+            ;; 두 번째 인자 t = pick-shell (send-file-to 와 동일하게 shell 선택 프롬프트).
+            (agent-shell-send-file nil t)))
 
-       (define-key embark-file-map (kbd "a") #'my/agent-shell-embark-send-file)
+        (define-key embark-file-map (kbd "a") #'my/agent-shell-embark-send-file)
 
-       (defun my/agent-shell-embark-send-org-roam-node (candidate)
-         "Send the file of the org-roam node behind CANDIDATE to an agent-shell.
-     CANDIDATE is an `org-roam-node-read' candidate carrying a `node' text property."
-         (let ((node (get-text-property 0 'node candidate)))
-           (unless node
-             (user-error "No org-roam node attached to candidate: %s" candidate))
-           (my/agent-shell-embark-send-file (org-roam-node-file node))))
+        (defun my/agent-shell-embark-send-org-roam-node (candidate)
+          "Send the file of the org-roam node behind CANDIDATE to an agent-shell.
+      CANDIDATE is an `org-roam-node-read' candidate carrying a `node' text property."
+          (let ((node (get-text-property 0 'node candidate)))
+            (unless node
+              (user-error "No org-roam node attached to candidate: %s" candidate))
+            (my/agent-shell-embark-send-file (org-roam-node-file node))))
 
-       (defvar my/embark-org-roam-node-map
-         (let ((map (make-sparse-keymap)))
-           (set-keymap-parent map embark-general-map)
-           (define-key map (kbd "a") #'my/agent-shell-embark-send-org-roam-node)
-           map)
-         "Embark actions for `org-roam-node' completion candidates.")
+        (defvar my/embark-org-roam-node-map
+          (let ((map (make-sparse-keymap)))
+            (set-keymap-parent map embark-general-map)
+            (define-key map (kbd "a") #'my/agent-shell-embark-send-org-roam-node)
+            map)
+          "Embark actions for `org-roam-node' completion candidates.")
 
-       (add-to-list 'embark-keymap-alist '(org-roam-node my/embark-org-roam-node-map)))
-   #+end_src
+        (add-to-list 'embark-keymap-alist '(org-roam-node my/embark-org-roam-node-map)))
+    #+end_src
 
 *** agent-shell-notifications
 
@@ -3264,12 +3265,12 @@
     [[github:zackattackz/agent-shell-notifications?tab=readme-ov-file#backends][zackattackz/agent-shell-notifications - github.com]]
     #+end_quote
 
-   #+begin_src elisp :lexical t :tangle packages.el
-     (package! agent-shell-notifications
-       :recipe (:host github
-                :repo "zackattackz/agent-shell-notifications")
-       :pin "fbf7a6b8c16326242d6e07430b7a8f5e84442466")
-   #+end_src
+    #+begin_src elisp :lexical t :tangle packages.el
+      (package! agent-shell-notifications
+        :recipe (:host github
+                 :repo "zackattackz/agent-shell-notifications")
+        :pin "fbf7a6b8c16326242d6e07430b7a8f5e84442466")
+    #+end_src
 
     #+begin_src elisp :lexical t
       (when (featurep :system 'windows)
@@ -3467,77 +3468,77 @@
 
 *** file watcher 위임 끄기
 
-   #+begin_src elisp :lexical t
-     (after! eglot
-       (defclass my/eglot-roslyn (eglot-lsp-server) ()
-         :documentation "roslyn-language-server that watches files itself.")
+    #+begin_src elisp :lexical t
+      (after! eglot
+        (defclass my/eglot-roslyn (eglot-lsp-server) ()
+          :documentation "roslyn-language-server that watches files itself.")
 
-       (cl-defmethod eglot-client-capabilities :around ((_server my/eglot-roslyn))
-         (let ((caps (cl-call-next-method)))
-           (plist-put (plist-get caps :workspace)
-                      :didChangeWatchedFiles '(:dynamicRegistration :json-false))
-           caps)))
-   #+end_src
+        (cl-defmethod eglot-client-capabilities :around ((_server my/eglot-roslyn))
+          (let ((caps (cl-call-next-method)))
+            (plist-put (plist-get caps :workspace)
+                       :didChangeWatchedFiles '(:dynamicRegistration :json-false))
+            caps)))
+    #+end_src
 
-   Roslyn은 =**/*= 같은 넓은 glob으로 =workspace/didChangeWatchedFiles= 를 등록. eglot은 이를 받으면 프로젝트 전체 하위 디렉토리를 동기로 열거하고 디렉토리마다 watch 추가 - 큰 프로젝트에서 =eglot-max-file-watches= (10000) 경고 후 Emacs 멈춤. Windows는 w32notify가 watch마다 스레드를 써서 더 심함
+    Roslyn은 =**/*= 같은 넓은 glob으로 =workspace/didChangeWatchedFiles= 를 등록. eglot은 이를 받으면 프로젝트 전체 하위 디렉토리를 동기로 열거하고 디렉토리마다 watch 추가 - 큰 프로젝트에서 =eglot-max-file-watches= (10000) 경고 후 Emacs 멈춤. Windows는 w32notify가 watch마다 스레드를 써서 더 심함
 
-   - client capability의 =dynamicRegistration= 을 끄면 Roslyn이 자체 watcher(.NET =FileSystemWatcher=)로 fallback (=LspFileChangeWatcher.TryCreate=)
-   - 서버 클래스(=my/eglot-roslyn=)를 따로 둬서 다른 서버(clangd 등)의 file watch는 그대로 유지. 위 =eglot-server-programs= 항목이 이 클래스를 사용
+    - client capability의 =dynamicRegistration= 을 끄면 Roslyn이 자체 watcher(.NET =FileSystemWatcher=)로 fallback (=LspFileChangeWatcher.TryCreate=)
+    - 서버 클래스(=my/eglot-roslyn=)를 따로 둬서 다른 서버(clangd 등)의 file watch는 그대로 유지. 위 =eglot-server-programs= 항목이 이 클래스를 사용
 
 *** 호출 계층 / 타입 계층
 
-   #+begin_src elisp :lexical t
-     (map! :leader
-           (:prefix "c"
-            :desc "Call hierarchy" "y" #'eglot-show-call-hierarchy
-            :desc "Type hierarchy" "Y" #'eglot-show-type-hierarchy))
-   #+end_src
+    #+begin_src elisp :lexical t
+      (map! :leader
+            (:prefix "c"
+             :desc "Call hierarchy" "y" #'eglot-show-call-hierarchy
+             :desc "Type hierarchy" "Y" #'eglot-show-type-hierarchy))
+    #+end_src
 
-   =SPC c D= (참조 목록)와 달리 호출 관계를 트리로 탐색. 키는 Doom lsp-mode + treemacs의 call hierarchy 바인딩(=SPC c y=)을 따름
+    =SPC c D= (참조 목록)와 달리 호출 관계를 트리로 탐색. 키는 Doom lsp-mode + treemacs의 call hierarchy 바인딩(=SPC c y=)을 따름
 
-   - call hierarchy: 이 메서드를 호출하는 쪽(incoming) / 이 메서드가 호출하는 쪽(outgoing)
-   - type hierarchy: 상위 타입(supertypes) / 하위 타입(subtypes)
-   - eglot 1.18+ 명령. 서버가 해당 capability를 지원하지 않으면 에러
+    - call hierarchy: 이 메서드를 호출하는 쪽(incoming) / 이 메서드가 호출하는 쪽(outgoing)
+    - type hierarchy: 상위 타입(supertypes) / 하위 타입(subtypes)
+    - eglot 1.18+ 명령. 서버가 해당 capability를 지원하지 않으면 에러
 
 *** 인레이 힌트
 
-   #+begin_src elisp :lexical t
-     (setq-default eglot-workspace-configuration
-                   '(;; parameter names at call sites: disabled
-                     :csharp|inlay_hints.dotnet_enable_inlay_hints_for_parameters :json-false
-                     ;; inferred types
-                     :csharp|inlay_hints.csharp_enable_inlay_hints_for_types t
-                     :csharp|inlay_hints.csharp_enable_inlay_hints_for_implicit_variable_types t
-                     :csharp|inlay_hints.csharp_enable_inlay_hints_for_lambda_parameter_types t
-                     :csharp|inlay_hints.csharp_enable_inlay_hints_for_implicit_object_creation t
-                     :csharp|inlay_hints.csharp_enable_inlay_hints_for_collection_expressions t))
-   #+end_src
+    #+begin_src elisp :lexical t
+      (setq-default eglot-workspace-configuration
+                    '(;; parameter names at call sites: disabled
+                      :csharp|inlay_hints.dotnet_enable_inlay_hints_for_parameters :json-false
+                      ;; inferred types
+                      :csharp|inlay_hints.csharp_enable_inlay_hints_for_types t
+                      :csharp|inlay_hints.csharp_enable_inlay_hints_for_implicit_variable_types t
+                      :csharp|inlay_hints.csharp_enable_inlay_hints_for_lambda_parameter_types t
+                      :csharp|inlay_hints.csharp_enable_inlay_hints_for_implicit_object_creation t
+                      :csharp|inlay_hints.csharp_enable_inlay_hints_for_collection_expressions t))
+    #+end_src
 
-   Roslyn은 인레이 힌트(인수 이름, 추론 타입)를 기본으로 보내지 않음. =workspace/configuration= 요청으로 옵션을 물어볼 때 켜진 값을 응답해야 함
+    Roslyn은 인레이 힌트(인수 이름, 추론 타입)를 기본으로 보내지 않음. =workspace/configuration= 요청으로 옵션을 물어볼 때 켜진 값을 응답해야 함
 
-   - 인수 이름(=Foo(enabled: true)=)은 끔
-     - =dotnet_enable_inlay_hints_for_parameters= 가 전체 스위치. 다시 켜려면 =t= 로 바꾸고 인수 종류별 키(=dotnet_enable_inlay_hints_for_{literal,indexer,object_creation,other}_parameters=) 추가
-   - 추론 타입
-     - types / implicit_variable_types: =var x= 의 추론 타입
-     - lambda_parameter_types: =(x, y) => ...= 람다 매개변수 타입
-     - implicit_object_creation: =Foo f = new()= 의 생략된 타입
-     - collection_expressions: =[1, 2, 3]= 컬렉션 식의 대상 타입
-   - 키 이름은 Roslyn이 실제 요청하는 section 이름으로 확인함. 힌트가 안 보이면 =eglot-events-buffer= 에서 다시 확인
-   - 다른 서버는 이 키를 요청하지 않으므로 영향 없음
+    - 인수 이름(=Foo(enabled: true)=)은 끔
+      - =dotnet_enable_inlay_hints_for_parameters= 가 전체 스위치. 다시 켜려면 =t= 로 바꾸고 인수 종류별 키(=dotnet_enable_inlay_hints_for_{literal,indexer,object_creation,other}_parameters=) 추가
+    - 추론 타입
+      - types / implicit_variable_types: =var x= 의 추론 타입
+      - lambda_parameter_types: =(x, y) => ...= 람다 매개변수 타입
+      - implicit_object_creation: =Foo f = new()= 의 생략된 타입
+      - collection_expressions: =[1, 2, 3]= 컬렉션 식의 대상 타입
+    - 키 이름은 Roslyn이 실제 요청하는 section 이름으로 확인함. 힌트가 안 보이면 =eglot-events-buffer= 에서 다시 확인
+    - 다른 서버는 이 키를 요청하지 않으므로 영향 없음
 
 *** csharp-ls (대체)
 
-   #+begin_src elisp :lexical t :tangle no
-     (after! eglot
-       (add-to-list 'eglot-server-programs
-                    '((csharp-mode csharp-ts-mode) . ("csharp-ls"))))
-   #+end_src
+    #+begin_src elisp :lexical t :tangle no
+      (after! eglot
+        (add-to-list 'eglot-server-programs
+                     '((csharp-mode csharp-ts-mode) . ("csharp-ls"))))
+    #+end_src
 
-   roslyn-language-server에 문제가 있을 때 쓰는 정식 릴리스 서버. 시험할 때는 블록에서 =C-c C-c= 로 평가 후 C# 버퍼에서 =M-x eglot-reconnect=
+    roslyn-language-server에 문제가 있을 때 쓰는 정식 릴리스 서버. 시험할 때는 블록에서 =C-c C-c= 로 평가 후 C# 버퍼에서 =M-x eglot-reconnect=
 
-   #+begin_example
-     dotnet tool install --global csharp-ls
-   #+end_example
+    #+begin_example
+      dotnet tool install --global csharp-ls
+    #+end_example
 
 * windows coding system
 
