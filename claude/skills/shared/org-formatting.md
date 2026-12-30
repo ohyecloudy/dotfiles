@@ -28,7 +28,7 @@ emacs -Q --batch -l ~/.claude/skills/shared/org-check.el <생성·수정한 .org
 
 - `code-location`: [code-locations.md](code-locations.md)의 org 규칙 위반 - 링크 밖 코드 위치, 잘못된 링크 target.
 - `org-lint:<checker>`: org-lint 전체 checker. 대상 없는 heading 링크(`invalid-fuzzy-link`), 없는 파일 링크(`link-to-local-file`) 등.
-  - `emacs -Q`에 모드가 없는 `mermaid`, `json`, `markdown`, `scriban` 블록은 아는 언어로 친다. 그 밖의 모르는 언어는 오타로 보고한다. 늘리려면 `org-check-known-languages`에 추가.
+  - `emacs -Q`에 모드가 없는 `mermaid`, `json`, `markdown`, `scriban`, `swift` 블록은 아는 언어로 친다. 그 밖의 모르는 언어는 오타로 보고한다. 늘리려면 `org-check-known-languages`에 추가.
 - `line-ending`: 한 파일에 CRLF와 LF가 섞임.
 - 원문 보존 부분(스킬이 지정한 인용, 금지 형식 예시)과 `#+begin_quote` 안 `/** ...` 같은 인용 줄의 `misplaced-heading`은 위반이 아니다 - 무시 표시 문법은 두지 않는다.
 - 테스트: `emacs -Q --batch -l org-check-test.el -f ert-run-tests-batch-and-exit` (이 디렉터리에서)

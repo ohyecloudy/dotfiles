@@ -8,7 +8,7 @@
 (require 'org-lint)
 (require 'seq)
 
-(defconst org-check-known-languages '("mermaid" "json" "markdown" "scriban")
+(defconst org-check-known-languages '("mermaid" "json" "markdown" "scriban" "swift")
   "Src block languages with no mode under emacs -Q that skills still use on purpose.
 They map to `fundamental-mode' so org-lint keeps flagging real typos in other languages.")
 

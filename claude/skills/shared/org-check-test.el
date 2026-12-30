@@ -60,7 +60,7 @@
 
 (ert-deftest org-check-lint-allows-known-languages-only ()
   (let ((reports (org-check-test--run #'org-check--lint
-                                      "* a\n\n#+begin_src mermaid\n  graph TD\n#+end_src\n\n#+begin_src json\n  {}\n#+end_src\n\n#+begin_src plantumlx\n  x\n#+end_src\n")))
+                                      "* a\n\n#+begin_src mermaid\n  graph TD\n#+end_src\n\n#+begin_src json\n  {}\n#+end_src\n\n#+begin_src swift\n  let a = 1\n#+end_src\n\n#+begin_src plantumlx\n  x\n#+end_src\n")))
     (should (= (length reports) 1))
     (should (string-match-p "plantumlx" (car reports)))))
 
