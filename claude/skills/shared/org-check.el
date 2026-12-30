@@ -54,6 +54,32 @@ They map to `fundamental-mode' so org-lint keeps flagging real typos in other la
             (setq count (1+ count))))))
     count))
 
+(defconst org-check-literal-span-re "=[^=\n]+=\\|~[^~\n]+~"
+  "Org verbatim and code spans; a backquote inside them is shown as written, so it is not reported.")
+
+(defun org-check--backquotes (file)
+  "Report markdown backquote code in prose, which org shows as plain backquotes; return the number of reports."
+  (let ((case-fold-search t)
+        (count 0)
+        (line-number 0)
+        (in-block nil))
+    (dolist (line (split-string (buffer-string) "\n"))
+      (setq line-number (1+ line-number))
+      (cond
+       ((string-match-p "^[ \t]*#\\+begin_" line) (setq in-block t))
+       ((string-match-p "^[ \t]*#\\+end_" line) (setq in-block nil))
+       ((or in-block (string-match-p "^[ \t]*:\\(?: \\|$\\)" line)))
+       (t
+        (let ((prose (replace-regexp-in-string
+                      org-check-literal-span-re ""
+                      (replace-regexp-in-string org-check-link-re "" line t t) t t)))
+          (when (string-match "`[^`]+`" prose)
+            (org-check--report file line-number "markup"
+                               (format "markdown backquote, use =...= for identifiers: %s"
+                                       (match-string 0 prose)))
+            (setq count (1+ count)))))))
+    count))
+
 (defun org-check--lint (file)
   "Report every org-lint warning; return the number of reports."
   (let ((count 0))
@@ -84,6 +110,7 @@ They map to `fundamental-mode' so org-lint keeps flagging real typos in other la
         (with-current-buffer buffer
           (org-mode)
           (+ (org-check--code-locations file)
+             (org-check--backquotes file)
              (org-check--lint file)
              (org-check--line-endings file)))
       (kill-buffer buffer))))

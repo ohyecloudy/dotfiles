@@ -52,6 +52,25 @@
                   "- [[*제목][제목]]\n"))
     (should-not (org-check-test--locations text))))
 
+(defun org-check-test--backquotes (text)
+  (org-check-test--run #'org-check--backquotes text))
+
+(ert-deftest org-check-reports-markdown-backquotes-in-prose ()
+  (dolist (text '("- `nil`이면 숨김\n"
+                  "* 기반 지식 - `\\.name`\n"
+                  "#+begin_src swift\n  let a = 1\n#+end_src\n\n- 뒤 `x`\n"))
+    (should (= (length (org-check-test--backquotes text)) 1))))
+
+(ert-deftest org-check-keeps-backquotes-in-literal-text ()
+  (dolist (text '("#+begin_src markdown\n  `x`\n#+end_src\n"
+                  "#+BEGIN_EXAMPLE\n  `x`\n#+END_EXAMPLE\n"
+                  ": `x` 고정폭\n"
+                  "- =`x`= 글자 그대로\n"
+                  "- ~`x`~ 글자 그대로\n"
+                  "- [[https://example.com/`x`][링크]]\n"
+                  "- 백틱 하나 ` 만\n"))
+    (should-not (org-check-test--backquotes text))))
+
 (ert-deftest org-check-lint-reports-broken-heading-links ()
   (let ((reports (org-check-test--run #'org-check--lint
                                       "* TODO 제목 [1/2] :tag:\n\n- [[*제목][ok]]\n- [[*없는 제목][bad]]\n")))
